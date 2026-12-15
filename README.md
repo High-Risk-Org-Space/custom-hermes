@@ -240,4 +240,14 @@ for activation, daily use, dependency changes, and leaving the environment.
 
 Upstream Hermes code is MIT — see [LICENSE](LICENSE) (Copyright (c) 2025 Nous Research). Modifications and additions in this fork are all rights reserved.
 
+Third-party components redistributed in the published container image
+(`ghcr.io/high-risk-org-space/custom-hermes`) are covered by
+[THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md). In the image, the
+consolidated notices file — that document plus a generated inventory of the
+Debian packages, Python distributions, and Node.js packages actually
+installed in the build — is at
+`/usr/share/doc/custom-hermes/THIRD-PARTY-NOTICES` (also
+`/opt/hermes/THIRD-PARTY-NOTICES`), and each Debian package's copyright file
+is at `/usr/share/doc/<package>/copyright`.
+
 Built by [Nous Research](https://nousresearch.com).

@@ -65,6 +65,7 @@ htmlcov/
 
 # Documentation
 *.md
+!THIRD-PARTY-NOTICES.md
 !skills/**/*.md
 !optional-skills/**/*.md
 
