@@ -409,6 +409,19 @@ COPY --link --chmod=a+rX,go-w . .
 # The shared assembler binds the prepared environment and frontend products.
 RUN /opt/hermes/.venv/bin/python -m docker.build_agent
 
+# Consolidated third-party notices for the published image. The curated
+# THIRD-PARTY-NOTICES.md (kept in the build context by a .dockerignore
+# exception to the *.md rule) is combined with a generated appendix
+# inventorying the Debian packages, Python distributions, and Node.js
+# packages actually installed in this build, so the notices cannot drift
+# from the shipped dependency set. Canonical path is the conventional
+# /usr/share/doc location; a copy sits next to the application and LICENSE.
+RUN python3 docker/generate_third_party_notices.py --root /opt/hermes \
+        --out /usr/share/doc/custom-hermes/THIRD-PARTY-NOTICES \
+        --out /opt/hermes/THIRD-PARTY-NOTICES && \
+    cp /opt/hermes/LICENSE /usr/share/doc/custom-hermes/LICENSE && \
+    chmod 0644 /usr/share/doc/custom-hermes/LICENSE
+
 # Wire the exec shim and install-method stamp.  Files under /opt/hermes are
 # already root-owned (COPY, dep assembly, npm install all run as root) and
 # read-only for the hermes user (go-w from the --chmod above).
