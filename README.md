@@ -238,6 +238,6 @@ for activation, daily use, dependency changes, and leaving the environment.
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+Upstream Hermes code is MIT — see [LICENSE](LICENSE) (Copyright (c) 2025 Nous Research). Modifications and additions in this fork are all rights reserved.
 
 Built by [Nous Research](https://nousresearch.com).
