@@ -238,7 +238,7 @@ for activation, daily use, dependency changes, and leaving the environment.
 
 ## License
 
-Upstream Hermes code is MIT — see [LICENSE](LICENSE) (Copyright (c) 2025 Nous Research). Modifications and additions in this fork are all rights reserved.
+Upstream Hermes code is MIT — see [LICENSE](LICENSE) (Copyright (c) 2025 Nous Research). Modifications and additions in this fork are not covered by that licence.
 
 Third-party components redistributed in the published container image
 (`ghcr.io/high-risk-org-space/custom-hermes`) are covered by
