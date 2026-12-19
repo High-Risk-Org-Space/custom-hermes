@@ -1,0 +1,124 @@
+name: Build and Release Custom Hermes Image
+
+# Distribution is via GitHub Releases (image tarball parts), not GHCR.
+# The image already contains the consolidated third-party notices at
+# /usr/share/doc/custom-hermes/THIRD-PARTY-NOTICES (and /opt/hermes/);
+# the release also attaches that exact generated file, extracted from the
+# built image, so it can be read without downloading/loading the image.
+# The attachment supplements the in-image copy; it does not replace it,
+# because the tarball may be redistributed on its own.
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release tag to create (e.g. v0.1.0)"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Resolve version
+        id: version
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          set -eu
+          version="${INPUT_VERSION:-${GITHUB_REF_NAME}}"
+          case "$version" in
+            v*) ;;
+            *) echo "version must start with v: $version" >&2; exit 1 ;;
+          esac
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Build image (no registry push)
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          platforms: linux/amd64
+          load: true
+          push: false
+          tags: custom-hermes:${{ steps.version.outputs.version }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Extract notices from the built image and verify
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          set -eu
+          mkdir -p dist
+          cid="$(docker create "custom-hermes:${VERSION}")"
+          docker cp "$cid:/usr/share/doc/custom-hermes/THIRD-PARTY-NOTICES" \
+            dist/THIRD-PARTY-NOTICES.txt
+          docker rm "$cid"
+          test -s dist/THIRD-PARTY-NOTICES.txt
+          grep -q "FFmpeg" dist/THIRD-PARTY-NOTICES.txt
+          grep -q "GPL" dist/THIRD-PARTY-NOTICES.txt
+          cp LICENSE dist/LICENSE.txt
+          cp THIRD-PARTY-NOTICES.md dist/THIRD-PARTY-NOTICES.md
+
+      - name: Export image tarball (split under the 2 GiB release-asset limit)
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          set -eu
+          docker save "custom-hermes:${VERSION}" \
+            | gzip -1 \
+            | split -b 1900M - "dist/custom-hermes-${VERSION}-linux-amd64.tar.gz.part-"
+          ls -lh dist/
+          (cd dist && sha256sum ./* > SHA256SUMS.txt)
+          cat dist/SHA256SUMS.txt
+
+      - name: Create GitHub Release with image parts and notices
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          set -eu
+          cat > dist/release-notes.md <<EOF
+          Container image for Custom Hermes ${VERSION} (linux/amd64), distributed
+          as a split \`docker save\` tarball instead of a registry image.
+
+          ## Load the image
+
+          Download every \`custom-hermes-${VERSION}-linux-amd64.tar.gz.part-*\`
+          file, verify them against \`SHA256SUMS.txt\`, then:
+
+          \`\`\`sh
+          cat custom-hermes-${VERSION}-linux-amd64.tar.gz.part-* | gunzip | docker load
+          \`\`\`
+
+          This loads \`custom-hermes:${VERSION}\`.
+
+          ## Licence notices
+
+          Third-party notices are inside the image at
+          \`/usr/share/doc/custom-hermes/THIRD-PARTY-NOTICES\` (also
+          \`/opt/hermes/THIRD-PARTY-NOTICES\`). The attached
+          \`THIRD-PARTY-NOTICES.txt\` is that exact generated file, extracted
+          from this build, for reading without loading the image; the
+          attachment supplements the in-image copy. Upstream code is MIT
+          (see \`LICENSE.txt\`); fork modifications are all rights reserved.
+          The image includes a GPL-3.0 FFmpeg build and Debian packages under
+          their own licences — see the notices file for source pointers.
+          Source for this release is the tagged source archive attached by
+          GitHub to this release.
+          EOF
+          gh release create "$VERSION" dist/* \
+            --title "Custom Hermes $VERSION" \
+            --notes-file dist/release-notes.md \
+            --target "$GITHUB_SHA"

@@ -241,7 +241,8 @@ for activation, daily use, dependency changes, and leaving the environment.
 Upstream Hermes code is MIT — see [LICENSE](LICENSE) (Copyright (c) 2025 Nous Research). Modifications and additions in this fork are not covered by that licence.
 
 Third-party components redistributed in the published container image
-(`ghcr.io/high-risk-org-space/custom-hermes`) are covered by
+(distributed as a split `docker save` tarball on GitHub Releases) are
+covered by
 [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md). In the image, the
 consolidated notices file — that document plus a generated inventory of the
 Debian packages, Python distributions, and Node.js packages actually
