@@ -25,10 +25,8 @@ need a curated explanation rather than a package-metadata line.
   Research. The full licence text is in `LICENSE` in the source tree and at
   `/opt/hermes/LICENSE` and `/usr/share/doc/custom-hermes/LICENSE` in the
   image.
-- Modifications and additions in this fork are all rights reserved (see the
-  License section of `README.md`). That reservation applies only to the
-  fork's own modifications; it does not change the licence of upstream code
-  or of any third-party component listed here.
+- Modifications and additions in this fork are not covered by the upstream
+  MIT licence (see the License section of `README.md`).
 
 ## Bundled components (curated)
 
