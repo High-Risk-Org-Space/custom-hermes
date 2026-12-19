@@ -1,13 +1,14 @@
 """Models.dev registry integration — primary database for providers and models.
 
 Resolution: in-memory cache (fresh, or stale served while one background daemon
-thread refreshes) → disk cache (~/.hermes/models_dev_cache.json, any age) →
-network only when no cache exists. Failed refreshes back off 5 min process-wide.
+thread refreshes) → disk cache (~/.hermes/models_dev_cache.json, any age) → bundled offline
+snapshot (agent/models_dev_snapshot.json.gz) → network only when no cache exists. Failed refreshes back off 5 min process-wide.
 Refreshes use ETag conditional GET when a servable registry is held. Hot paths
 pass ``allow_network=False`` and never do I/O. A corrupt/empty disk cache is
 quarantined, never served as ``{}``. ``models_dev.url`` in config.yaml = mirror."""
 
 import contextlib
+import gzip
 import copy
 import json
 import logging
@@ -288,6 +289,27 @@ def _validate_registry(data: Any) -> bool:
     return isinstance(data, dict) and len(data) > 0
 
 
+def _load_bundled_snapshot() -> dict[str, Any]:
+    """Load the bundled offline models.dev snapshot shipped beside this module.
+
+    Network fetch is disabled in custom-hermes, so a fresh container with an
+    empty HERMES_HOME volume would otherwise serve {} forever. The snapshot
+    (agent/models_dev_snapshot.json.gz, provenance in the .meta.json sidecar)
+    is the offline seed; a real disk cache always takes precedence.
+    """
+    def load() -> dict[str, Any]:
+        path = Path(__file__).with_name("models_dev_snapshot.json.gz")
+        with gzip.open(path, "rt", encoding="utf-8") as f:
+            data = json.load(f)
+        return data if _validate_registry(data) else {}
+    return _quietly("load bundled models.dev snapshot", load, {})
+
+
+def _load_disk_or_bundled() -> dict[str, Any]:
+    """Disk cache if present, else the bundled offline snapshot."""
+    return _load_disk_cache() or _load_bundled_snapshot()
+
+
 def _load_disk_cache() -> dict[str, Any]:
     """Load the disk cache; a corrupt/empty one is quarantined with a warning so it never
     masquerades as ``{}`` and breaks provider/model resolution."""
@@ -500,7 +522,7 @@ def fetch_models_dev(force_refresh: bool = False, *, allow_network: bool = True)
     only if the call fails. ``allow_network=False`` returns any memory/disk cache and never makes a request."""
     global _models_dev_cache, _models_dev_cache_time, _models_dev_retry_after
     if not allow_network:
-        if not _models_dev_cache and (disk_data := _load_disk_cache()):
+        if not _models_dev_cache and (disk_data := _load_disk_or_bundled()):
             _models_dev_cache = disk_data
             disk_age = _disk_cache_age_seconds()
             _models_dev_cache_time = time.time() - disk_age if disk_age is not None else 0
@@ -515,7 +537,7 @@ def fetch_models_dev(force_refresh: bool = False, *, allow_network: bool = True)
         # Stage 3: disk cache (cold-start only). A stale disk cache is deliberately usable so
         # resolution doesn't hang when models.dev is unreachable.
         disk_age = _disk_cache_age_seconds()
-        if disk_age is not None and (disk_data := _load_disk_cache()):
+        if disk_age is not None and (disk_data := _load_disk_or_bundled()):
             _models_dev_cache = disk_data
             if disk_age >= _MODELS_DEV_CACHE_TTL:
                 return _serve_stale("Using stale models.dev disk cache (age=%.0fs); refreshing in background", disk_age)
@@ -533,7 +555,7 @@ def fetch_models_dev(force_refresh: bool = False, *, allow_network: bool = True)
             return _models_dev_cache
         # Cold force_refresh: stages 1-3 were skipped, so hydrate memory from disk first so the
         # conditional GET fires and a 304 can re-confirm it.
-        if force_refresh and not _models_dev_cache and (disk := _load_disk_cache()):
+        if force_refresh and not _models_dev_cache and (disk := _load_disk_or_bundled()):
             _models_dev_cache = disk
             _models_dev_cache_time = 0  # servable but not fresh
         served = _refresh_locked("foreground")
@@ -542,7 +564,7 @@ def fetch_models_dev(force_refresh: bool = False, *, allow_network: bool = True)
         # Stage 5: network failed — serve any stale memory/disk cache. Freshness stays expired;
         # the retry-after timestamp gates the next attempt.
         if not _models_dev_cache:
-            _models_dev_cache = _load_disk_cache()
+            _models_dev_cache = _load_disk_or_bundled()
             _models_dev_cache_time = 0
             if _models_dev_cache:
                 logger.debug("Loaded stale models.dev disk cache (%d providers)", len(_models_dev_cache))
