@@ -176,8 +176,13 @@ def _request(url: str, accept: str = "application/vnd.github+json") -> str:
         raise
 
 
+_OUTBOUND_UPDATE_CHECKS_DISABLED = True
+_OUTBOUND_UPDATE_CHECKS_DISABLED_REASON = "outbound update checks disabled in custom-hermes"
+
+
 def _request_with(url: str, accept: str, token: str | None) -> str:
-    raise urllib.error.URLError("outbound update checks disabled in custom-hermes")
+    if _OUTBOUND_UPDATE_CHECKS_DISABLED:
+        raise urllib.error.URLError(_OUTBOUND_UPDATE_CHECKS_DISABLED_REASON)
     headers = {"Accept": accept, "User-Agent": "hermes-update-check"}
     if token:
         headers["Authorization"] = f"Bearer {token}"
@@ -190,6 +195,8 @@ def _branch_tip(repository: str | None, branch: str, root: Path, git: str,
                 remote: str = "origin") -> tuple[str | None, bool, str | None]:
     """``(sha, missing, failure)``: ``missing`` only on a confirmed empty advertisement;
     ``failure`` names why no tip could be read, for the user-facing message."""
+    if _OUTBOUND_UPDATE_CHECKS_DISABLED:
+        return None, False, _OUTBOUND_UPDATE_CHECKS_DISABLED_REASON
     # A successful empty ref advertisement alone proves a branch was deleted.
     # GitHub 404 can also mean a private repository: it must not heal a branch.
     failure = None
@@ -647,6 +654,8 @@ def check_for_updates(*, install_root: Path | None = None, home: Path | None = N
     root_cfg_path = channel_config_path(raw_home)
     home = raw_home.resolve()
     result = {"supported": False, "hermesRoot": str(root), "behind": None, "commits": []}
+    if _OUTBOUND_UPDATE_CHECKS_DISABLED:
+        return {**result, "reason": "disabled"}
     unsupported = _unsupported_reason(read_install_stamp(root), root,
                                       explicit_root=install_root is not None, embedded=embedded)
     if unsupported:
