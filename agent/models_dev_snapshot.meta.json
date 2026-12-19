@@ -1,0 +1,12 @@
+{
+  "source": "https://models.dev/api.json",
+  "fetched": "2026-12-19",
+  "providers": 330,
+  "models": 10304,
+  "raw_bytes": 7109314,
+  "raw_sha256": "5bac780f06c0583a73da4cfaf4a5661c2abd654ec211545f8c4ef4042a1e6403",
+  "gzip_bytes": 738917,
+  "gzip_sha256": "c774d1106d479415032bc6b97d1e5f7623b775c09932f3f10fe25fc3b044f7a4",
+  "licence": "MIT (models.dev data)",
+  "note": "Offline seed; refresh by re-fetching source and updating this sidecar."
+}

@@ -284,7 +284,8 @@ class TestFetchModelsDev:
 
         with patch.object(md, "_disk_cache_age_seconds", return_value=None), patch.object(
             md, "_load_disk_cache", return_value={}
-        ), patch.object(md, "_save_disk_cache"), \
+        ), patch.object(md, "_load_bundled_snapshot", return_value={}), \
+             patch.object(md, "_save_disk_cache"), \
              patch.object(md, "_load_etag", return_value=""), \
              patch.object(md, "_save_etag"):
             assert fetch_models_dev() == {}
@@ -315,7 +316,8 @@ class TestFetchModelsDev:
 
         md._models_dev_cache = cache
         md._models_dev_cache_time = cache_time(md)
-        with patch.object(md, "_load_disk_cache", return_value=disk_data):
+        with patch.object(md, "_load_disk_cache", return_value=disk_data), \
+             patch.object(md, "_load_bundled_snapshot", return_value={}):
             result = fetch_models_dev(allow_network=False)
 
         assert result == expected
@@ -1420,3 +1422,30 @@ class TestOpencodeRelayVisionMarker:
         with patch("agent.models_dev.fetch_models_dev", return_value=registry):
             caps = get_model_capabilities("opencode-go", "deepseek-v4-flash-vision-exp")
         assert caps.supports_vision is False and caps.context_window == 500000
+
+
+class TestBundledSnapshot:
+    """Fresh containers (empty disk cache, network disabled) serve the bundled snapshot."""
+
+    def test_bundled_snapshot_loads(self):
+        import agent.models_dev as md
+
+        data = md._load_bundled_snapshot()
+        assert len(data) > 100
+        assert sum(len(v.get("models", {})) for v in data.values() if isinstance(v, dict)) > 1000
+
+    def test_empty_disk_cache_falls_back_to_bundled(self):
+        import agent.models_dev as md
+
+        md._models_dev_cache = {}
+        md._models_dev_cache_time = 0
+        with patch.object(md, "_load_disk_cache", return_value={}), \
+             patch.object(md, "_load_bundled_snapshot", return_value=SAMPLE_REGISTRY):
+            assert fetch_models_dev(allow_network=False) == SAMPLE_REGISTRY
+
+    def test_disk_cache_takes_precedence_over_bundled(self):
+        import agent.models_dev as md
+
+        with patch.object(md, "_load_disk_cache", return_value=SAMPLE_REGISTRY), \
+             patch.object(md, "_load_bundled_snapshot", return_value={"other": {}}):
+            assert md._load_disk_or_bundled() == SAMPLE_REGISTRY

@@ -769,6 +769,7 @@ include = [
 ]
 
 [tool.setuptools.package-data]
+agent = ["models_dev_snapshot.json.gz", "models_dev_snapshot.meta.json"]
 hermes_cli = [
   "observability/schemas/*.json",
   "data/*.json",
