@@ -12,6 +12,12 @@ import subprocess
 from pathlib import Path
 
 from ruamel.yaml import YAML
+import pytest
+
+pytestmark = pytest.mark.skipif(
+    not (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "js-tests.yml").exists(),
+    reason="upstream workflow js-tests.yml removed in custom-hermes",
+)
 
 ROOT = Path(__file__).resolve().parents[2]
 WORKFLOW = ROOT / ".github/workflows/js-tests.yml"

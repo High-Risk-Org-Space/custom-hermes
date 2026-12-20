@@ -15,6 +15,11 @@ from ruamel.yaml import YAML
 
 from tests.ci import _gha_expr as gha
 
+pytestmark = pytest.mark.skipif(
+    not (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "install-e2e.yml").exists(),
+    reason="upstream workflow install-e2e.yml removed in custom-hermes",
+)
+
 WORKFLOWS = Path(__file__).resolve().parents[2] / ".github" / "workflows"
 _STATUS_FN_RE = re.compile(r"\b(?:always|success|failure|cancelled)\s*\(")
 _OK_STATUS = {"always": True, "success": True, "failure": False, "cancelled": False}

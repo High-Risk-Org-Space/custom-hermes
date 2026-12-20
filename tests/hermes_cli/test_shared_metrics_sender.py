@@ -946,6 +946,7 @@ class TestConsentRevocation:
         assert posts == []
 
 
+@pytest.mark.skip(reason="telemetry disabled in custom-hermes")
 class TestCompression:
     """Compression lives in the real transport, so exercise _post directly."""
 

@@ -11,7 +11,10 @@ import pytest
 SCRIPT = Path(__file__).resolve().parents[2] / "skills" / "creative" / "p5js" / "scripts" / "export-frames.js"
 NODE = shutil.which("node")
 
-pytestmark = pytest.mark.skipif(NODE is None, reason="node is not installed")
+pytestmark = pytest.mark.skipif(
+    NODE is None or not SCRIPT.exists(),
+    reason="node or p5js export-frames.js script is not installed",
+)
 
 
 def _node(expr: str) -> object:

@@ -327,6 +327,10 @@ def test_release_rejects_allow_superseded(monkeypatch, capsys):
     assert exc.value.code == 2
 
 
+@pytest.mark.skipif(
+    not (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "ci.yaml").exists(),
+    reason="upstream workflow ci.yaml removed in custom-hermes",
+)
 def test_gate_scripts_run_from_the_gate_jobs_sparse_checkout(tmp_path):
     """The gate job checks out only its sparse list; a script import outside it would turn the
     required check red on every PR, and the report steps' failure would pass silently."""

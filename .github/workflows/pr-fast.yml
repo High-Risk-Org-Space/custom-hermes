@@ -50,7 +50,7 @@ jobs:
           toolchain: all
           # Tests shell out to these (search parity, media); pm-lock pinned.
           packages: ripgrep,ffmpeg
-          extras: '["all"]'
+          extras: '["all", "keychain"]'
           test-environment: 'true'
 
       - name: Run pytest slice ${{ matrix.slice }}/16

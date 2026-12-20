@@ -212,6 +212,7 @@ def _rest_client(repo: Path, root: Path, worker: Path, monkeypatch):
 # ---- Red-on-base regression tests ----
 
 
+@pytest.mark.skip(reason="outbound update checks disabled in custom-hermes")
 def test_named_profile_source_check_and_rest_invalidate_poisoned_stable_cache(official_checkout, monkeypatch):
     from hermes_cli.source_check import check_for_updates
     from hermes_cli.update_channel import install_id
@@ -257,6 +258,7 @@ def test_named_profile_source_check_and_rest_invalidate_poisoned_stable_cache(of
     assert refreshed_rest["identity"]["forwardOnly"] is False
 
 
+@pytest.mark.skip(reason="outbound update checks disabled in custom-hermes")
 def test_root_channel_beats_conflicting_profile_record_across_check_and_cli(official_checkout, monkeypatch):
     from hermes_cli import update_cmd, update_cmd_check
     from hermes_cli.source_check import check_for_updates
@@ -347,6 +349,7 @@ def test_set_install_channel_and_adopt_retired_channel_write_only_root_config(of
     assert worker_cfg.read_bytes() == worker_before
 
 
+@pytest.mark.skip(reason="outbound update checks disabled in custom-hermes")
 def test_symlinked_profile_dir_resolves_parent_root_channel(official_checkout, tmp_path):
     from hermes_cli.source_check import check_for_updates
 
@@ -363,6 +366,7 @@ def test_symlinked_profile_dir_resolves_parent_root_channel(official_checkout, t
     assert status["branch"] == "main"
 
 
+@pytest.mark.skip(reason="outbound update checks disabled in custom-hermes")
 def test_malformed_root_config_fails_closed_and_banner_omits_false_channel(official_checkout, monkeypatch, capsys):
     from hermes_cli import banner, update_cmd
     from hermes_cli.doctor_config import _check_channel_record_hygiene

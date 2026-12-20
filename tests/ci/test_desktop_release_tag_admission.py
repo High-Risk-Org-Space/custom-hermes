@@ -43,6 +43,10 @@ def _workflow() -> dict:
 # ---------------------------------------------------------------------------
 
 
+@pytest.mark.skipif(
+    not (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "desktop-bundled-release.yml").exists(),
+    reason="upstream workflow desktop-bundled-release.yml removed in custom-hermes",
+)
 def test_validate_exports_the_admitted_sha_as_a_job_output():
     wf = _workflow()
     outputs = wf["jobs"]["validate"].get("outputs") or {}
@@ -63,6 +67,10 @@ def _checkout_refs(job: dict, inputs: dict, needs: dict) -> list:
     return refs
 
 
+@pytest.mark.skipif(
+    not (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "desktop-bundled-release.yml").exists(),
+    reason="upstream workflow desktop-bundled-release.yml removed in custom-hermes",
+)
 def test_signing_jobs_pin_source_and_controller_revisions_not_mutable_tags():
     jobs = _workflow()["jobs"]
     privileged = {name: job for name, job in jobs.items()
@@ -277,6 +285,10 @@ def _builds(step: dict) -> bool:
 
 
 @pytest.mark.skipif(shutil.which("bash") is None, reason="needs bash")
+@pytest.mark.skipif(
+    not (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "desktop-bundled-release.yml").exists(),
+    reason="upstream workflow desktop-bundled-release.yml removed in custom-hermes",
+)
 def test_downloadable_native_builds_refuse_to_ship_unsigned(tmp_path: Path):
     """The Windows signer only warns without AZURE_SIGN_*; every native build
     leg whose artifacts are downloadable must therefore fail before building,
@@ -313,6 +325,10 @@ def test_downloadable_native_builds_refuse_to_ship_unsigned(tmp_path: Path):
         assert partial.returncode != 0 and "AZURE_CLIENT_ID" in partial.stdout
 
 
+@pytest.mark.skipif(
+    not (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "desktop-bundled-release.yml").exists(),
+    reason="upstream workflow desktop-bundled-release.yml removed in custom-hermes",
+)
 def test_retired_direct_tag_publishing_jobs_are_removed():
     """Direct release-tag dispatches are rejected by validate; no retired direct-tag
     publisher or summary job may remain wired in desktop-bundled-release.yml."""

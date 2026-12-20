@@ -38,6 +38,10 @@ def _workflow_selection() -> str:
 # run_tests.sh reports a file whose every test the -m expression deselects as passed with 0
 # tests run, so a dropped platforms("windows") marker would silently run zero cells.
 @pytest.mark.parametrize("path", sorted(p.name for p in (_REPO / _SUITE).glob("test_*.py")))
+@pytest.mark.skipif(
+    not (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "windows-install-update-e2e.yml").exists(),
+    reason="upstream workflow windows-install-update-e2e.yml removed in custom-hermes",
+)
 def test_windows_update_workflow_selects_every_test_of_the_suite(path):
     selection = Expression.compile(_workflow_selection())
     module = importlib.import_module(f"{_SUITE.replace('/', '.')}.{Path(path).stem}")
@@ -229,6 +233,10 @@ def test_orphan_marker_guard_fires_once_the_fix_lands(monkeypatch):
 
 # Review 5411223855 (F52): a runtime proof the crash file ran, beside the static selection check
 # above: a lost opt-in env or any other zero-execution path also exits 0 per file.
+@pytest.mark.skipif(
+    not (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "windows-install-update-e2e.yml").exists(),
+    reason="upstream workflow windows-install-update-e2e.yml removed in custom-hermes",
+)
 def test_workflow_requires_the_crash_journey_manifest(tmp_path, monkeypatch):
     from tests.ci import workflow_steps
 

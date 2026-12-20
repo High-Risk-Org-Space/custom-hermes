@@ -8,6 +8,11 @@ from ruamel.yaml import YAML
 
 from tests.ci import workflow_steps
 
+pytestmark = pytest.mark.skipif(
+    not (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "install-e2e.yml").exists(),
+    reason="upstream workflow install-e2e.yml removed in custom-hermes",
+)
+
 WORKFLOW = Path(__file__).resolve().parents[2] / ".github" / "workflows" / "install-e2e.yml"
 
 

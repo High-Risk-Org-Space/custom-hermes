@@ -54,10 +54,10 @@ def test_zero_interval_disables(homed):
 
 
 def test_interval_reads_config(homed):
-    assert cad.check_interval_hours(lambda s, k: None) == 24
+    assert cad.check_interval_hours(lambda s, k: None) == 0
     assert cad.check_interval_hours(lambda s, k: 6) == 6.0
     assert cad.check_interval_hours(lambda s, k: 0) == 0.0
-    assert cad.check_interval_hours(lambda s, k: "garbage") == 24
+    assert cad.check_interval_hours(lambda s, k: "garbage") == 0
 
 
 def test_run_writes_receipt_and_marker(homed):

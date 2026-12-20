@@ -12,6 +12,7 @@ import pytest
 from scripts.releases import lanes as lane_set, stable, waiver, workflow_jobs
 from scripts.releases.versioning import tag_record
 from tests.scripts.test_release_entrypoint import _claim, git, source as source  # noqa: PLC0414 -- the self-alias is load-bearing: it suppresses F811 for the pytest fixture parameter shadowing this import
+from pathlib import Path
 
 LEG = "Install and update E2E / windows: installer-script -> hermes-update (v0.22.0 -> HEAD) / e2e"
 GATE = "Install and update E2E / Source matrix gate"
@@ -59,6 +60,10 @@ def _gate(tmp_path, results: dict, waivers: list[dict] | None, *, commit: str = 
     stable.gate(REQUIRED, env, run=no_lookup if waivers is None else _github(waivers, commit=commit, failed=failed))
 
 
+@pytest.mark.skipif(
+    not (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "stable-release.yml").exists(),
+    reason="upstream workflow stable-release.yml removed in custom-hermes",
+)
 def test_a_waiver_for_a_failed_test_job_makes_the_gate_pass_and_nothing_else(tmp_path):
     # No waiver, or no claim to read it from: the red blocks exactly as before.
     for waivers in (None, []):
@@ -91,6 +96,10 @@ def _source_legs(result: str) -> dict[str, str]:
             for os_name, job in (("linux", "install & update"), ("macos", "install & update"), ("windows", "e2e"))}
 
 
+@pytest.mark.skipif(
+    not (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "stable-release.yml").exists(),
+    reason="upstream workflow stable-release.yml removed in custom-hermes",
+)
 def test_waive_refuses_a_build_job_and_a_green_or_absent_job():
     jobs = [{"name": LEG, "conclusion": "failure"},
             {"name": "Install and update E2E / linux: installer-script -> hermes-update (v0.22.0 -> HEAD) / install & update",
@@ -131,6 +140,10 @@ def _inspect_for(run_status: str, jobs: list[dict]):
     return inspect, calls
 
 
+@pytest.mark.skipif(
+    not (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "stable-release.yml").exists(),
+    reason="upstream workflow stable-release.yml removed in custom-hermes",
+)
 def test_waive_records_the_waiver_on_the_finished_attempt_then_reruns_its_failed_jobs(source):
     from scripts.releases.entrypoint import ReleaseRefused, waive
 
@@ -176,6 +189,10 @@ def test_the_published_notes_open_with_each_waived_job_once(tmp_path):
                             "\n\n## Notes")
 
 
+@pytest.mark.skipif(
+    not (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "stable-release.yml").exists(),
+    reason="upstream workflow stable-release.yml removed in custom-hermes",
+)
 def test_publication_reads_the_attempts_waivers_and_skips_a_malformed_one():
     from scripts.releases.sequencer import discover
     from tests.scripts.test_release_sequencer import _claim_message, _discover_run
@@ -191,6 +208,10 @@ def test_publication_reads_the_attempts_waivers_and_skips_a_malformed_one():
     assert plain["waivers"] == []
 
 
+@pytest.mark.skipif(
+    not (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "stable-release.yml").exists(),
+    reason="upstream workflow stable-release.yml removed in custom-hermes",
+)
 def test_a_waived_run_that_ends_red_is_green_for_publication_only_while_every_red_is_waived():
     from scripts.releases.sequencer import discover
     from tests.scripts.test_release_sequencer import _claim_message, _discover_run
@@ -221,6 +242,10 @@ def test_a_waived_run_that_ends_red_is_green_for_publication_only_while_every_re
     assert state({**green, "Stable release is green": "failure"}) == "burned"
 
 
+@pytest.mark.skipif(
+    not (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "stable-release.yml").exists(),
+    reason="upstream workflow stable-release.yml removed in custom-hermes",
+)
 def test_only_an_executed_leg_is_waivable_and_its_lanes_gate_is_excused_only_alongside_it():
     planner = "Install and update E2E / Expand combinations"
     needs = {"install-e2e": {"result": "failure"}}
@@ -248,6 +273,10 @@ def test_only_an_executed_leg_is_waivable_and_its_lanes_gate_is_excused_only_alo
     assert excused["install-e2e"]["result"] == "failure" and "no windows source leg passed" in notes[0], notes
 
 
+@pytest.mark.skipif(
+    not (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "stable-release.yml").exists(),
+    reason="upstream workflow stable-release.yml removed in custom-hermes",
+)
 def test_a_waived_red_caller_needs_a_listed_red_it_names(tmp_path):
     # The run's job listing shows no failed job: nothing proves the caller's red is the waived leg.
     with pytest.raises(ValueError, match="install-e2e=failure"):
@@ -288,6 +317,10 @@ def _ran(caller: str) -> tuple[dict[str, tuple[str, dict, dict]], int]:
     return rows, needed
 
 
+@pytest.mark.skipif(
+    not (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "stable-release.yml").exists(),
+    reason="upstream workflow stable-release.yml removed in custom-hermes",
+)
 def test_a_job_is_a_waivable_leg_exactly_when_nothing_but_an_aggregator_waits_on_it():
     """Over every job each test caller runs: a leg is a real job no non-aggregator needs."""
     planners = 0
@@ -308,6 +341,10 @@ def test_a_job_is_a_waivable_leg_exactly_when_nothing_but_an_aggregator_waits_on
     assert planners >= 3
 
 
+@pytest.mark.skipif(
+    not (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "stable-release.yml").exists(),
+    reason="upstream workflow stable-release.yml removed in custom-hermes",
+)
 def test_planners_are_refused_and_reusable_workflow_legs_are_waivable():
     """The review cases: a planner under a suite, and test callers that call workflows."""
     plan_job = "Full CI pipeline / Python tests / e2e-upgrade-plan"

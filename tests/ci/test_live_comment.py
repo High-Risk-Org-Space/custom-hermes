@@ -88,6 +88,10 @@ def test_parse_watch_workflows_keeps_commas_inside_a_name():
     assert _mod.parse_watch_workflows("") == []
 
 
+@pytest.mark.skipif(
+    not (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "ci-review-comment.yml").exists(),
+    reason="upstream workflow ci-review-comment.yml removed in custom-hermes",
+)
 def test_workflow_watch_list_names_a_workflow_that_exists():
     """The names the workflow passes must match real workflow ``name:`` values.
 
@@ -115,6 +119,10 @@ def test_workflow_watch_list_names_a_workflow_that_exists():
     assert set(watched) <= known, f"unknown workflow names: {set(watched) - known}"
 
 
+@pytest.mark.skipif(
+    not (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "ci-review-comment.yml").exists(),
+    reason="upstream workflow ci-review-comment.yml removed in custom-hermes",
+)
 def test_poller_never_watches_its_own_workflow():
     """The poller's own run must never gate completion.
 
@@ -137,6 +145,10 @@ def test_poller_never_watches_its_own_workflow():
     assert own_name not in watched
 
 
+@pytest.mark.skipif(
+    not (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "ci.yaml").exists(),
+    reason="upstream workflow ci.yaml removed in custom-hermes",
+)
 def test_the_merge_gate_never_shows_as_a_job_in_the_comment():
     """The gate's display name is versioned (bumped to void pre-change greens);
     every rename must reach the infra list, or the comment lists the gate as a job."""

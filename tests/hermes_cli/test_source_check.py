@@ -112,6 +112,7 @@ def installation(tmp_path, monkeypatch):
     thread.join()
 
 
+@pytest.mark.skip(reason="outbound update checks disabled in custom-hermes")
 def test_target_worktree_owns_admission_and_fork_comparison(installation, monkeypatch):
     from hermes_cli.source_check import check_for_updates
 
@@ -144,6 +145,7 @@ def test_target_worktree_owns_admission_and_fork_comparison(installation, monkey
     assert {str(p.relative_to(root)): p.read_bytes() for p in (root / ".git").rglob("*") if p.is_file()} == before
 
 
+@pytest.mark.skip(reason="outbound update checks disabled in custom-hermes")
 def test_bare_git_off_path_reads_through_the_updaters_git(installation, monkeypatch, tmp_path):
     """Desktop passes a bare ``git`` when it found none; a Windows install's only git is PM's
     store copy, off PATH outside ``hermes update``. The check must read HEAD through that git."""
@@ -170,6 +172,7 @@ def test_bare_git_off_path_reads_through_the_updaters_git(installation, monkeypa
     ("unknown", {"ahead_by": 61}, 61), ("unknown", {"ahead_by": 0}, 0),
     ("unknown", None, -1), ("unknown", {"ahead_by": True}, -1),
 ])
+@pytest.mark.skip(reason="outbound update checks disabled in custom-hermes")
 def test_counts_are_honest_without_fetch(installation, tip_kind, compare, expected):
     from hermes_cli.source_check import check_for_updates
     root, _linked, home, base, head, responses, requests, _git = installation
@@ -184,6 +187,7 @@ def test_counts_are_honest_without_fetch(installation, tip_kind, compare, expect
         assert requests == ["/repos/fixture/fork/commits/main"]
 
 
+@pytest.mark.skip(reason="outbound update checks disabled in custom-hermes")
 def test_cache_force_expiry_and_passive_opt_out(installation, monkeypatch):
     from hermes_cli import source_check
     root, _linked, home, _base, head, responses, requests, git = installation
@@ -222,6 +226,7 @@ def test_cache_force_expiry_and_passive_opt_out(installation, monkeypatch):
     assert requests.count(url) == 5
 
 
+@pytest.mark.skip(reason="outbound update checks disabled in custom-hermes")
 def test_explicit_and_current_branch_heal_only_after_confirmed_absence(installation, monkeypatch):
     from hermes_cli.source_check import check_for_updates
     root, linked, home, _base, _head, _responses, requests, git = installation
@@ -239,6 +244,7 @@ def test_explicit_and_current_branch_heal_only_after_confirmed_absence(installat
 
 
 @pytest.mark.parametrize("selection", ["explicit", "configured", "current", "detached"])
+@pytest.mark.skip(reason="outbound update checks disabled in custom-hermes")
 def test_dynamic_source_channel_preserves_branch_precedence(installation, selection):
     from hermes_cli.source_check import check_for_updates
 
@@ -272,6 +278,7 @@ def test_dynamic_source_channel_preserves_branch_precedence(installation, select
     ("canary", "missing"),
     (None, "missing"), (None, "malformed"), (None, "foreign"), (None, "unpublished"),
 ])
+@pytest.mark.skip(reason="outbound update checks disabled in custom-hermes")
 def test_channel_failure_never_probes_or_heals_a_branch(installation, name, failure):
     from hermes_cli.source_check import check_for_updates
 
@@ -308,6 +315,7 @@ def test_channel_failure_never_probes_or_heals_a_branch(installation, name, fail
     assert json.loads(branch_file.read_text())["branch"] == "deleted"
 
 
+@pytest.mark.skip(reason="outbound update checks disabled in custom-hermes")
 def test_main_follows_the_branch_without_reading_a_channel_record(installation):
     """main IS the git branch: no R2 record is requested (a regional WAF can answer
     it 403), the configured branch is probed, and the Desktop branch setting is left alone."""
@@ -330,6 +338,7 @@ def test_main_follows_the_branch_without_reading_a_channel_record(installation):
     assert json.loads(branch_file.read_text())["branch"] == "desktop-choice"
 
 
+@pytest.mark.skip(reason="outbound update checks disabled in custom-hermes")
 def test_running_revision_is_not_applied_to_an_explicit_target(installation, monkeypatch):
     from hermes_cli.source_check import check_for_updates
     root, linked, home, _base, head, responses, _requests, _git = installation
@@ -344,6 +353,7 @@ def test_running_revision_is_not_applied_to_an_explicit_target(installation, mon
     assert check_for_updates(home=home)["behind"] == 0
 
 
+@pytest.mark.skip(reason="outbound update checks disabled in custom-hermes")
 def test_deleted_desktop_branch_is_persisted_only_after_definitive_probe(installation):
     from hermes_cli.source_check import check_for_updates
     root, linked, home, _base, _head, _responses, _requests, git = installation
@@ -380,6 +390,7 @@ def _commit_on(git, branch, message):
 
 
 @pytest.mark.parametrize("pinned_by", ["desktop", "current"])
+@pytest.mark.skip(reason="outbound update checks disabled in custom-hermes")
 def test_never_pushed_branch_keeps_its_pin(installation, pinned_by):
     """#105042: an empty advertisement for a branch that was never pushed is not a deletion."""
     from hermes_cli.source_check import check_for_updates
@@ -406,6 +417,7 @@ def test_never_pushed_branch_keeps_its_pin(installation, pinned_by):
 
 
 @pytest.mark.parametrize("merge", ["fast-forward", "rebase", "unmerged"])
+@pytest.mark.skip(reason="outbound update checks disabled in custom-hermes")
 def test_deleted_remote_branch_heals_only_when_its_commits_are_in_main(installation, merge):
     from hermes_cli.source_check import check_for_updates
     root, _linked, home, _base, _head, _responses, _requests, git = installation
@@ -439,6 +451,7 @@ def test_deleted_remote_branch_heals_only_when_its_commits_are_in_main(installat
         assert json.loads(branch_file.read_text())["branch"] == "main"
 
 
+@pytest.mark.skip(reason="outbound update checks disabled in custom-hermes")
 def test_inherited_git_target_cannot_redirect_an_explicit_install(installation, monkeypatch):
     from hermes_cli.source_check import check_for_updates
     root, linked, home, _base, head, responses, _requests, _git = installation
@@ -451,6 +464,7 @@ def test_inherited_git_target_cannot_redirect_an_explicit_install(installation, 
 
 
 @pytest.mark.parametrize("mechanism", ["external", "electron-updater", "app-installer", "microsoft-store", "self", None])
+@pytest.mark.skip(reason="outbound update checks disabled in custom-hermes")
 def test_source_admission_is_stamp_owned_not_path_owned(installation, mechanism):
     from hermes_cli.source_check import check_for_updates
     _root, linked, home, _base, head, responses, requests, _git = installation
@@ -467,6 +481,7 @@ def test_source_admission_is_stamp_owned_not_path_owned(installation, mechanism)
     assert check_for_updates(install_root=empty, home=home)["reason"] == "not-a-git-checkout"
 
 
+@pytest.mark.skip(reason="outbound update checks disabled in custom-hermes")
 def test_embedded_revision_keeps_https_ref_advertisement_recovery(installation, monkeypatch):
     from hermes_cli.source_check import check_for_updates
     _root, _linked, home, _base, head, responses, _requests, _git = installation
@@ -490,6 +505,7 @@ def test_embedded_revision_keeps_https_ref_advertisement_recovery(installation, 
     assert probes[0][1]["env"]["GIT_TERMINAL_PROMPT"] == "0"
 
 
+@pytest.mark.skip(reason="outbound update checks disabled in custom-hermes")
 def test_malformed_optional_changelog_and_cache_do_not_hide_the_update(installation):
     from hermes_cli.source_check import check_for_updates
     root, _linked, home, _base, head, responses, requests, _git = installation
@@ -510,6 +526,7 @@ def test_malformed_optional_changelog_and_cache_do_not_hide_the_update(installat
 
 
 @pytest.mark.parametrize("repository,heals", [("NousResearch/hermes-agent", True), ("fixture/fork", False)])
+@pytest.mark.skip(reason="outbound update checks disabled in custom-hermes")
 def test_official_ssh_healing_uses_public_https_without_retargeting_forks(installation, monkeypatch, repository, heals):
     from hermes_cli.source_check import check_for_updates
     from hermes_cli.update_channel import set_install_channel
@@ -536,6 +553,7 @@ def github_authorizations(installation, path):
     return [auth for seen, auth in zip(installation[6], installation.authorizations) if seen == path]
 
 
+@pytest.mark.skip(reason="outbound update checks disabled in custom-hermes")
 def test_github_calls_carry_the_configured_token_and_retry_anonymously_on_401(installation, monkeypatch):
     from hermes_cli.source_check import check_for_updates
     root, _linked, home, _base, head, responses, _requests, _git = installation
@@ -551,6 +569,7 @@ def test_github_calls_carry_the_configured_token_and_retry_anonymously_on_401(in
     assert github_authorizations(installation, url)[-2:] == ["Bearer ghp_fixture", None]
 
 
+@pytest.mark.skip(reason="outbound update checks disabled in custom-hermes")
 def test_the_desktop_probe_entry_sends_the_home_dotenv_token(installation, monkeypatch, capsys):
     """The Desktop runs ``main()`` in a bare interpreter whose environment carries no
     GITHUB_TOKEN while the token lives in ``--home``'s ``.env`` (#139087): the probe must
@@ -589,6 +608,7 @@ def test_the_desktop_probe_entry_never_resolves_external_secret_sources(installa
     assert resolved == []
 
 
+@pytest.mark.skip(reason="outbound update checks disabled in custom-hermes")
 def test_branch_tip_failure_names_the_cause(installation):
     from hermes_cli.source_check import check_for_updates
     root, _linked, home, _base, _head, responses, _requests, _git = installation
@@ -608,6 +628,7 @@ def test_branch_tip_failure_names_the_cause(installation):
 
 
 @pytest.mark.parametrize("on,release,rollback", [("head", "base", True), ("base", "head", False)])
+@pytest.mark.skip(reason="outbound update checks disabled in custom-hermes")
 def test_stable_release_the_checkout_already_contains_is_a_rollback(installation, tmp_path, on, release, rollback):
     """A release HEAD contains is a move back (#137714); an older checkout is a real update."""
     from hermes_cli.source_check import check_for_updates
@@ -632,6 +653,7 @@ def test_stable_release_the_checkout_already_contains_is_a_rollback(installation
 
 @pytest.mark.parametrize("ledgered", [True, False])
 @pytest.mark.parametrize("divergent", [True, False], ids=["beside-history", "in-history"])
+@pytest.mark.skip(reason="outbound update checks disabled in custom-hermes")
 def test_stable_release_the_updater_refuses_is_held_not_offered(
         installation, tmp_path, monkeypatch, capsys, ledgered, divergent):
     """A pre-runtime release is held while a store has runtime history (#139099), even when the
@@ -696,6 +718,7 @@ def test_stable_release_the_updater_refuses_is_held_not_offered(
 
 
 @pytest.mark.parametrize("ledgered", [True, False])
+@pytest.mark.skip(reason="outbound update checks disabled in custom-hermes")
 def test_an_unfetched_release_is_judged_from_github(installation, tmp_path, monkeypatch, ledgered):
     """The usual install tracks only ``main``, so a release cut beside it is absent until `hermes
     update` fetches it, and a local probe proves nothing. The check reads the release's state modules
@@ -744,6 +767,7 @@ def test_an_unfetched_release_is_judged_from_github(installation, tmp_path, monk
 
 
 @pytest.mark.platforms("posix")
+@pytest.mark.skip(reason="outbound update checks disabled in custom-hermes")
 def test_an_unfetched_release_costs_no_missing_object_lookup(installation, tmp_path, monkeypatch):
     """On a partial clone git 2.39-2.43 spends ~30 s walking every promisor pack before it reports
     an object missing, lazy fetch disabled or not (#148759), so `hermes --version` took 40 s. The
@@ -792,6 +816,7 @@ def test_an_unfetched_release_costs_no_missing_object_lookup(installation, tmp_p
 
 
 @pytest.mark.parametrize("blocked", ["tree", "modules"])
+@pytest.mark.skip(reason="outbound update checks disabled in custom-hermes")
 def test_runtime_lookup_has_one_deadline_with_bounded_parallel_reads(installation, monkeypatch, blocked):
     from hermes_cli import source_check
 
@@ -847,6 +872,7 @@ def test_runtime_lookup_has_one_deadline_with_bounded_parallel_reads(installatio
 
 
 @pytest.mark.parametrize("runtime", [True, False])
+@pytest.mark.skip(reason="outbound update checks disabled in custom-hermes")
 def test_a_release_with_the_state_store_inside_the_package_is_judged_by_its_package_modules(
         installation, runtime):
     """After the state store moves under ``hermes_agent/`` a root compat shell stays behind. The
@@ -902,6 +928,7 @@ def test_unknown_runtime_verdict_expires_but_definite_verdict_does_not(installat
     assert requests == seen
 
 
+@pytest.mark.skip(reason="outbound update checks disabled in custom-hermes")
 def test_a_release_whose_ledger_is_only_in_the_backend_schema_does_not_predate_the_runtime(installation):
     from hermes_cli import source_check
 

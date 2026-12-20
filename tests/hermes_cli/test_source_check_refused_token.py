@@ -12,6 +12,8 @@ import pytest
 
 from hermes_cli import source_check
 
+pytestmark = pytest.mark.skip(reason="outbound update checks disabled in custom-hermes")
+
 
 class _Api(http.server.BaseHTTPRequestHandler):
     spent = False

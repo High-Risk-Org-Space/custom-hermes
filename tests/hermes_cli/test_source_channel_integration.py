@@ -135,6 +135,7 @@ def test_retirement_adopts_destination_only_after_success(source, monkeypatch, o
 
 
 @pytest.mark.parametrize("channel", ["preview-not-registered", "stable", "canary"])
+@pytest.mark.skip(reason="outbound update checks disabled in custom-hermes")
 def test_missing_channel_cannot_fall_back_to_main(source, monkeypatch, channel):
     from hermes_cli import source_check
 
@@ -152,6 +153,7 @@ def test_missing_channel_cannot_fall_back_to_main(source, monkeypatch, channel):
 
 
 @pytest.mark.parametrize("failure", ["not-found", "forbidden", "timeout"])
+@pytest.mark.skip(reason="outbound update checks disabled in custom-hermes")
 def test_main_follows_the_git_branch_without_reading_a_channel_record(source, monkeypatch, failure):
     """main IS the source branch, so its R2 record is never read: a 403 from a regional
     WAF or a timeout cannot stop an install following main. Preview channels still read theirs."""
@@ -183,6 +185,7 @@ def test_main_follows_the_git_branch_without_reading_a_channel_record(source, mo
     assert reads == ["canary"]
 
 
+@pytest.mark.skip(reason="outbound update checks disabled in custom-hermes")
 def test_passive_check_reports_retirement_without_adopting_it(source, monkeypatch):
     from hermes_cli import source_check, banner
 
@@ -271,6 +274,7 @@ def publish_channel_build(channel_archive, name, build_id, commit, *, sequence=1
     return channel
 
 
+@pytest.mark.skip(reason="outbound update checks disabled in custom-hermes")
 def test_real_http_reader_resolves_tagless_build_through_cli(source, monkeypatch, channel_archive):
     archive, _ = channel_archive
     name = "http-preview-351"
@@ -310,6 +314,7 @@ def retired_channel_archive(source, channel_archive):
 
 
 @pytest.mark.parametrize("fault", [None, "binding", "manifest"])
+@pytest.mark.skip(reason="outbound update checks disabled in custom-hermes")
 def test_offline_retirement_uses_qualified_build_before_current_stable(
         source, monkeypatch, retired_channel_archive, fault):
     from hermes_cli import source_check
@@ -457,6 +462,7 @@ def test_retirement_waits_for_correlated_completion_process(source, monkeypatch,
     assert child_request["expected_sha"] == source.commits[1]
 
 
+@pytest.mark.skip(reason="outbound update checks disabled in custom-hermes")
 def test_source_branch_record_has_no_bundle_and_explicit_branch_is_separate(source, monkeypatch):
     from hermes_cli import source_check
 

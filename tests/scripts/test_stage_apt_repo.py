@@ -135,6 +135,10 @@ def test_a_claim_stages_only_its_own_suite(tmp_path, subdir, suite):
 
 
 @pytest.mark.parametrize("claim", ["rc.1-v0.21.5", CANARY_CLAIM])
+@pytest.mark.skipif(
+    not (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "desktop-bundled-release.yml").exists(),
+    reason="upstream workflow desktop-bundled-release.yml removed in custom-hermes",
+)
 def test_the_candidate_workflow_stages_each_claim_into_its_channel(tmp_path, claim):
     """The Termux candidate job's own arguments, for a stable attempt and a canary claim.
 

@@ -6,6 +6,8 @@ import sys
 
 import pytest
 
+pytestmark = pytest.mark.skip(reason="outbound update checks disabled in custom-hermes")
+
 
 @pytest.mark.parametrize("content", ["update: [", "- not-a-mapping", b"\xff"])
 def test_invalid_config_refuses_desktop_channel_probe(tmp_path, content):

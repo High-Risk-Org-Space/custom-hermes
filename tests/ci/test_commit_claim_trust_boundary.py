@@ -64,6 +64,10 @@ def _candidate_dispatch(tag: str) -> dict:
     pytest.param(DOWNLOADABLE_DISPATCHES["commit"], id="legacy-build-commit"),
     pytest.param(DOWNLOADABLE_DISPATCHES["channel"], id="legacy-channel"),
 ])
+@pytest.mark.skipif(
+    not (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "desktop-bundled-release.yml").exists(),
+    reason="upstream workflow desktop-bundled-release.yml removed in custom-hermes",
+)
 def test_untrusted_claims_route_only_to_read_only_native_legs_and_skip_linux(untrusted_inputs):
     jobs = _workflow("desktop-bundled-release.yml")["jobs"]
     legs = native_builds(jobs)
@@ -108,6 +112,10 @@ def test_untrusted_claims_route_only_to_read_only_native_legs_and_skip_linux(unt
 
 
 @pytest.mark.parametrize("trusted_tag", ["v0.33.0", CANARY_TAG])
+@pytest.mark.skipif(
+    not (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "desktop-bundled-release.yml").exists(),
+    reason="upstream workflow desktop-bundled-release.yml removed in custom-hermes",
+)
 def test_release_and_canary_tags_keep_write_mode_native_and_termux_legs(trusted_tag):
     jobs = _workflow("desktop-bundled-release.yml")["jobs"]
     inputs = _candidate_dispatch(trusted_tag)
@@ -143,6 +151,10 @@ def test_release_and_canary_tags_keep_write_mode_native_and_termux_legs(trusted_
     assert evaluate(t_gate["env"]["SELECTED_BUILD_SUCCEEDED"], inputs, t_needs, job_if=False) is True
 
 
+@pytest.mark.skipif(
+    not (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "desktop-bundled-release.yml").exists(),
+    reason="upstream workflow desktop-bundled-release.yml removed in custom-hermes",
+)
 def test_termux_commit_branch_is_read_only_and_has_no_apt_signing_key_access():
     jobs = _workflow("desktop-bundled-release.yml")["jobs"]
     t_legs = termux_builds(jobs)
@@ -217,6 +229,10 @@ with open(os.environ["STAGING_RECEIPTS"], "a", encoding="utf-8") as stream:
 '''
 
 
+@pytest.mark.skipif(
+    not (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "desktop-bundled-release.yml").exists(),
+    reason="upstream workflow desktop-bundled-release.yml removed in custom-hermes",
+)
 def test_commit_claim_staging_runs_on_fresh_controller_only_jobs_without_builder_r2_fallback():
     """Unreviewed build jobs never check out .build/commit-controller or stage commit claims to R2."""
     jobs = _workflow("desktop-bundled-release.yml")["jobs"]
@@ -306,6 +322,10 @@ def _built_packages(staged: Path, target: str) -> None:
 
 @pytest.mark.parametrize("legacy", ["true", "false"])
 @pytest.mark.parametrize("target", [*NATIVE_TARGETS, "termux"])
+@pytest.mark.skipif(
+    not (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "desktop-bundled-release.yml").exists(),
+    reason="upstream workflow desktop-bundled-release.yml removed in custom-hermes",
+)
 def test_claim_staging_runs_the_controller_recorder_on_the_built_artifacts(
         tmp_path, target, legacy):
     """Fresh controller staging jobs run only controller modules on the downloaded artifacts."""
@@ -361,6 +381,10 @@ def test_claim_staging_runs_the_controller_recorder_on_the_built_artifacts(
 
 
 @pytest.mark.parametrize("target", [*NATIVE_TARGETS, "termux"])
+@pytest.mark.skipif(
+    not (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "desktop-bundled-release.yml").exists(),
+    reason="upstream workflow desktop-bundled-release.yml removed in custom-hermes",
+)
 def test_claim_staging_reads_the_unreviewed_packages_without_the_r2_secrets(target):
     """Unzipping and recording the build leg's packages runs in a step that holds no secret; the
     R2 credentials reach only the step that uploads what that step recorded."""
@@ -398,6 +422,10 @@ _PLANTED = {"win32-x64": ("version-info-x64.json", "nested/HermesBundled-0.33.0-
 
 
 @pytest.mark.parametrize("target,planted", [(t, p) for t, paths in _PLANTED.items() for p in paths])
+@pytest.mark.skipif(
+    not (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "desktop-bundled-release.yml").exists(),
+    reason="upstream workflow desktop-bundled-release.yml removed in custom-hermes",
+)
 def test_claim_staging_refuses_anything_but_the_built_packages(tmp_path, target, planted):
     """The build leg ran the claimed code, so its artifact may hold more than its upload step's
     patterns: the stager refuses any other entry before recording or staging anything."""
@@ -431,6 +459,10 @@ def test_claim_staging_refuses_anything_but_the_built_packages(tmp_path, target,
     assert not receipts.exists()
 
 
+@pytest.mark.skipif(
+    not (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "desktop-bundled-release.yml").exists(),
+    reason="upstream workflow desktop-bundled-release.yml removed in custom-hermes",
+)
 def test_untrusted_commit_legs_disable_persisted_credentials_and_strip_write_scopes():
     """Every build leg executing unreviewed commit code strips git credentials and write scopes."""
     jobs = _workflow("desktop-bundled-release.yml")["jobs"]
@@ -568,6 +600,10 @@ def test_build_termux_deb_action_never_saves_caches_or_pushes_ghcr_in_commit_mod
     assert expected_base in cache_log.read_text(encoding="utf-8")
 
 
+@pytest.mark.skipif(
+    not (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "desktop-bundled-release.yml").exists(),
+    reason="upstream workflow desktop-bundled-release.yml removed in custom-hermes",
+)
 def test_every_cache_save_step_skips_commit_and_channel_claims():
     jobs = _workflow("desktop-bundled-release.yml")["jobs"]
     untrusted_cases = (
@@ -604,6 +640,10 @@ def test_every_cache_save_step_skips_commit_and_channel_claims():
     assert save_steps >= 6
 
 
+@pytest.mark.skipif(
+    not (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "desktop-bundled-release.yml").exists(),
+    reason="upstream workflow desktop-bundled-release.yml removed in custom-hermes",
+)
 def test_win32_assembly_cache_uses_exact_key_without_prefix_restore_keys():
     jobs = _workflow("desktop-bundled-release.yml")["jobs"]
     assembler = jobs[universal_assembler(jobs)]
@@ -614,6 +654,10 @@ def test_win32_assembly_cache_uses_exact_key_without_prefix_restore_keys():
     assert "restore-keys" not in restore["with"]
 
 
+@pytest.mark.skipif(
+    not (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "stable-release.yml").exists(),
+    reason="upstream workflow stable-release.yml removed in custom-hermes",
+)
 def test_commit_policy_runs_bundles_and_smoke_only_and_never_touches_release_or_sandbox():
     assert lane_set.COMMIT == frozenset({"windows", "macos-arm64", "smoke"})
     refused = lane_set.POLICY_REFUSED["commit"]

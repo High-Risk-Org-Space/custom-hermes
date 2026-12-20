@@ -15,6 +15,11 @@ from scripts.releases import lanes as lane_set
 from tests.ci import _gha_expr as gha
 from tests.ci import workflow_steps
 
+pytestmark = pytest.mark.skipif(
+    not (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "canary-e2e.yml").exists(),
+    reason="upstream workflow canary-e2e.yml removed in custom-hermes",
+)
+
 WORKFLOWS = Path(__file__).resolve().parents[2] / ".github/workflows"
 CANARY_COMMIT = "0123456789abcdef0123456789abcdef01234567"
 MAIN_TIP = "fedcba9876543210fedcba9876543210fedcba98"

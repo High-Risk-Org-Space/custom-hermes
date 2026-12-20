@@ -12,6 +12,11 @@ from ruamel.yaml import YAML
 
 from tests.ci import _gha_expr as gha
 
+pytestmark = pytest.mark.skipif(
+    not (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "ci.yaml").exists(),
+    reason="upstream workflow ci.yaml removed in custom-hermes",
+)
+
 CI = Path(__file__).resolve().parents[2] / ".github/workflows/ci.yaml"
 
 

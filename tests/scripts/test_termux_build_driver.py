@@ -161,6 +161,10 @@ def test_child_failure_stops_sequence_even_with_stale_product(build_fixture, sta
     ("termux-deb-release", ("--tag", "v1.2.3")),
     ("termux-deb-commit", ("--commit", "a" * 40)),
 ])
+@pytest.mark.skipif(
+    not (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "desktop-bundled-release.yml").exists(),
+    reason="upstream workflow desktop-bundled-release.yml removed in custom-hermes",
+)
 def test_release_workflow_runs_the_shared_sequence(build_fixture, job_name, identity):
     repo, payload, _, log, env = build_fixture
     (repo / "scripts/termux/build.py").symlink_to(DRIVER)

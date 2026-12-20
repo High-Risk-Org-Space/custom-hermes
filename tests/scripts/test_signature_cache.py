@@ -210,6 +210,10 @@ def test_rejects_invalid_targets_and_sets_private_cache_control():
 
 
 @pytest.mark.parametrize("dispatch", sorted(_UNTRUSTED_DISPATCHES))
+@pytest.mark.skipif(
+    not (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "desktop-bundled-release.yml").exists(),
+    reason="upstream workflow desktop-bundled-release.yml removed in custom-hermes",
+)
 def test_r2_signature_cache_steps_never_run_for_unreviewed_commits(dispatch):
     """Restore and save carry the production R2 writer, so neither may run on a runner building unreviewed code."""
     steps = _signature_cache_steps()
@@ -223,6 +227,10 @@ def test_r2_signature_cache_steps_never_run_for_unreviewed_commits(dispatch):
 
 
 @pytest.mark.parametrize("has_helper", [False, True], ids=["commit-predates-helper", "commit-has-helper"])
+@pytest.mark.skipif(
+    not (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "desktop-bundled-release.yml").exists(),
+    reason="upstream workflow desktop-bundled-release.yml removed in custom-hermes",
+)
 def test_r2_signature_cache_steps_skip_an_admitted_commit_without_the_helper(tmp_path, has_helper):
     """A release can build a commit cut before the helper existed; its cache steps must not fail the leg."""
     if has_helper:
@@ -243,6 +251,10 @@ def test_r2_signature_cache_steps_skip_an_admitted_commit_without_the_helper(tmp
             assert "argv" not in outputs, (job_name, step["name"])
 
 
+@pytest.mark.skipif(
+    not (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "desktop-bundled-release.yml").exists(),
+    reason="upstream workflow desktop-bundled-release.yml removed in custom-hermes",
+)
 def test_workflow_wires_r2_signature_cache_and_l1_keys():
     jobs = hermes_yaml.safe_load(
         (ROOT / ".github/workflows/desktop-bundled-release.yml").read_text(encoding="utf-8")

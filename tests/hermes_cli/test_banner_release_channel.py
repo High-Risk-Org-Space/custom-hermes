@@ -10,6 +10,8 @@ from hermes_cli.source_releases import SourceTarget
 from hermes_cli.update_channel import install_id
 from hermes_cli.version_info import get_version_info
 
+pytestmark = pytest.mark.skip(reason="outbound update checks disabled in custom-hermes")
+
 
 @pytest.mark.parametrize("channel", ["stable", "canary", "preview-from-r2"])
 def test_release_channel_never_compares_main_or_reuses_main_cache(tmp_path, monkeypatch, channel):

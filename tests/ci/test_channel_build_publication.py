@@ -201,6 +201,10 @@ def run_shell(tmp_path, r2_server, script, env, *, cwd=None):
 
 
 @pytest.mark.platforms("posix")
+@pytest.mark.skipif(
+    not (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "desktop-bundled-release.yml").exists(),
+    reason="upstream workflow desktop-bundled-release.yml removed in custom-hermes",
+)
 def test_real_workflow_admission_and_public_smoke_fetch(tmp_path, r2_server, staged_channel):
     request, _ = staged_channel
     clone = tmp_path / "clone"
@@ -245,6 +249,10 @@ def test_real_workflow_admission_and_public_smoke_fetch(tmp_path, r2_server, sta
 
 
 @pytest.mark.platforms("posix")
+@pytest.mark.skipif(
+    not (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "desktop-bundled-release.yml").exists(),
+    reason="upstream workflow desktop-bundled-release.yml removed in custom-hermes",
+)
 def test_workflow_promotion_missing_native_gate_does_not_write(tmp_path, r2_server, staged_channel):
     request, _ = staged_channel
     script = workflow_step("desktop-bundled-release.yml", channel_publisher(_workflow()["jobs"]),
@@ -260,6 +268,10 @@ def test_workflow_promotion_missing_native_gate_does_not_write(tmp_path, r2_serv
 
 @pytest.mark.platforms("posix")
 @pytest.mark.parametrize("staged_channel", ["", "98765"], indirect=True)
+@pytest.mark.skipif(
+    not (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "desktop-bundled-release.yml").exists(),
+    reason="upstream workflow desktop-bundled-release.yml removed in custom-hermes",
+)
 def test_real_publication_cas_and_manifest_summary(tmp_path, r2_server, staged_channel):
     request, _ = staged_channel
     from scripts.releases.r2_scope import R2Scope
@@ -338,6 +350,10 @@ def test_real_publication_cas_and_manifest_summary(tmp_path, r2_server, staged_c
 
 
 @pytest.mark.platforms("posix")
+@pytest.mark.skipif(
+    not (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "desktop-bundled-release.yml").exists(),
+    reason="upstream workflow desktop-bundled-release.yml removed in custom-hermes",
+)
 def test_channel_windows_record_stage_and_assembly_handoff_shell(tmp_path, r2_server, staged_channel):
     import shutil
     request, build = staged_channel
@@ -394,6 +410,10 @@ def test_channel_windows_record_stage_and_assembly_handoff_shell(tmp_path, r2_se
 
 
 @pytest.mark.platforms("posix")
+@pytest.mark.skipif(
+    not (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "desktop-bundled-release.yml").exists(),
+    reason="upstream workflow desktop-bundled-release.yml removed in custom-hermes",
+)
 def test_disposable_controller_allocates_then_separate_admission(tmp_path):
     from tests.scripts.test_release_channels import object_server
     _origin, clone = _seed_repo(tmp_path)
@@ -486,6 +506,10 @@ def test_pinned_xml_retains_legacy_automatic_policy(tmp_path):
         assert xml.find("{*}UpdateSettings/{*}ForceUpdateFromAnyVersion") is None
 
 
+@pytest.mark.skipif(
+    not (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "desktop-bundled-release.yml").exists(),
+    reason="upstream workflow desktop-bundled-release.yml removed in custom-hermes",
+)
 def test_tag_and_commit_staging_never_runs_for_a_pinned_channel_build():
     """Channel dispatch carries build_commit as provenance, not as a mode.
 
@@ -514,6 +538,10 @@ def test_tag_and_commit_staging_never_runs_for_a_pinned_channel_build():
         assert gate(pinned["if"], DOWNLOADABLE_DISPATCHES["channel"], channel, job_if=False), name
 
 
+@pytest.mark.skipif(
+    not (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "desktop-bundled-release.yml").exists(),
+    reason="upstream workflow desktop-bundled-release.yml removed in custom-hermes",
+)
 def test_commit_only_status_page_is_not_published_for_a_channel_build():
     """Two renderers exist; only the channel one may run for a channel build.
 

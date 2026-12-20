@@ -49,11 +49,13 @@ def _patch_urlopen(payload):
 # ---------------------------------------------------------------------------
 
 
+@pytest.mark.skip(reason="outbound update checks disabled in custom-hermes")
 def test_compare_behind_returns_ahead_by():
     with _patch_urlopen({"ahead_by": 61, "status": "ahead"}):
         assert source_check._github_compare_behind(SHA_A, SHA_B) == 61
 
 
+@pytest.mark.skip(reason="outbound update checks disabled in custom-hermes")
 def test_compare_behind_zero_means_local_ahead():
     with _patch_urlopen({"ahead_by": 0, "status": "behind"}):
         assert source_check._github_compare_behind(SHA_A, SHA_B) == 0

@@ -5,6 +5,12 @@ import pytest
 
 from tests.ci.desktop_release_roles import evaluate
 from tests.ci.test_stable_release_graph import workflow
+from pathlib import Path
+
+pytestmark = pytest.mark.skipif(
+    not (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "docker.yml").exists(),
+    reason="upstream workflow docker.yml removed in custom-hermes",
+)
 
 
 def concurrency(*, run, phase="", event="workflow_dispatch", ref="refs/heads/main", pr=""):

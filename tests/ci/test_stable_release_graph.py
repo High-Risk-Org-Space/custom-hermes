@@ -37,11 +37,19 @@ def ancestors(jobs, name):
     return seen
 
 
+@pytest.mark.skipif(
+    not (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "stable-release.yml").exists(),
+    reason="upstream workflow stable-release.yml removed in custom-hermes",
+)
 def test_admit_can_read_the_claim_draft():
     jobs = workflow("stable-release.yml")["jobs"]
     assert jobs["admit"]["permissions"]["contents"] == "write"
 
 
+@pytest.mark.skipif(
+    not (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "stable-release.yml").exists(),
+    reason="upstream workflow stable-release.yml removed in custom-hermes",
+)
 def test_release_reuses_whole_ci_and_docker_before_publication():
     jobs = workflow("stable-release.yml")["jobs"]
     assert jobs["ci"]["uses"] == "./.github/workflows/ci.yaml"
@@ -150,6 +158,10 @@ LANE_SETS = {
 
 @pytest.mark.parametrize("policy", lane_set.POLICIES)
 @pytest.mark.parametrize("lanes", LANE_SETS.values(), ids=LANE_SETS)
+@pytest.mark.skipif(
+    not (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "stable-release.yml").exists(),
+    reason="upstream workflow stable-release.yml removed in custom-hermes",
+)
 def test_every_lane_controlled_job_runs_exactly_when_the_lane_table_says(lanes, policy):
     """The workflow's `if` conditions and the gate's expectations describe the same graph."""
     jobs = workflow("stable-release.yml")["jobs"]
@@ -174,6 +186,10 @@ def test_every_lane_controlled_job_runs_exactly_when_the_lane_table_says(lanes, 
         assert "outputs.jobs" not in str(jobs[name].get("if", "")), name
 
 
+@pytest.mark.skipif(
+    not (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "stable-release.yml").exists(),
+    reason="upstream workflow stable-release.yml removed in custom-hermes",
+)
 def test_a_canary_runs_every_stable_job_with_every_lane_and_differs_only_in_publication():
     """canary-release.yml runs this same workflow: nothing to keep in sync. With the canary's lanes
     (every lane but the signed-package upgrade arms) the canary runs exactly the jobs a stable
@@ -209,6 +225,10 @@ def test_a_canary_runs_every_stable_job_with_every_lane_and_differs_only_in_publ
     assert claim_run_title("commit.20261021T064100Z-v1.2.3") == "Commit release commit.20261021T064100Z-v1.2.3"
 
 
+@pytest.mark.skipif(
+    not (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "stable-release.yml").exists(),
+    reason="upstream workflow stable-release.yml removed in custom-hermes",
+)
 def test_diagnostic_linux_updater_feed_runs_only_after_canary_publication():
     """publish-linux-updater runs only after publish-canary succeeds on a canary run; never on stable rehearsals or commit builds."""
     jobs = workflow("stable-release.yml")["jobs"]
@@ -234,6 +254,10 @@ def test_diagnostic_linux_updater_feed_runs_only_after_canary_publication():
         assert key in pub["env"], key
 
 
+@pytest.mark.skipif(
+    not (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "stable-release.yml").exists(),
+    reason="upstream workflow stable-release.yml removed in custom-hermes",
+)
 def test_stage_linux_evidence_runs_only_for_stable_when_both_arches_pass_smoke():
     """stage-linux-evidence runs only on stable claims where both Linux arches staged and passed smoke; never on canary, commit, or partial/failed smokes."""
     jobs = workflow("stable-release.yml")["jobs"]
@@ -258,6 +282,10 @@ def test_stage_linux_evidence_runs_only_for_stable_when_both_arches_pass_smoke()
     assert any("scripts.ci.python_packages ruamel.yaml==" in cmd and "-m scripts.releases.linux record-evidence" in cmd for cmd in run_steps)
 
 
+@pytest.mark.skipif(
+    not (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "stable-release.yml").exists(),
+    reason="upstream workflow stable-release.yml removed in custom-hermes",
+)
 def test_canary_publication_follows_its_claims_green_policy_and_never_touches_stable():
     jobs = workflow("stable-release.yml")["jobs"]
     canary = lane_set.jobs_to_run(lane_set.CANARY, "canary")
@@ -329,6 +357,10 @@ def test_canary_publication_follows_its_claims_green_policy_and_never_touches_st
                             job_if=False), name
 
 
+@pytest.mark.skipif(
+    not (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "stable-release.yml").exists(),
+    reason="upstream workflow stable-release.yml removed in custom-hermes",
+)
 def test_lane_inputs_reach_the_workflows_they_configure():
     jobs = workflow("stable-release.yml")["jobs"]
     # Tests the image and the candidates run for themselves follow their own lane.
@@ -367,6 +399,10 @@ def test_lane_inputs_reach_the_workflows_they_configure():
         assert set(gated) <= set(direct_needs(jobs, name)), name
 
 
+@pytest.mark.skipif(
+    not (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "desktop-bundled-release.yml").exists(),
+    reason="upstream workflow desktop-bundled-release.yml removed in custom-hermes",
+)
 def test_a_store_only_build_is_handed_no_signing_variables():
     """after-pack and electron-builder sign whenever AZURE_SIGN_* are set; the Azure login is skipped
     with the signed lane, so the build step must see them empty."""
@@ -401,6 +437,10 @@ def test_admit_emits_the_same_lanes_and_jobs_the_gate_reads(tmp_path):
     assert "on: docker, windows" in summary.read_text(encoding="utf-8")
 
 
+@pytest.mark.skipif(
+    not (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "stable-release.yml").exists(),
+    reason="upstream workflow stable-release.yml removed in custom-hermes",
+)
 def test_a_skipped_upgrade_arm_never_skips_a_gated_publish_job():
     """The signed-package upgrade arms skip when there is no published baseline (the first bundled
     release). A gated job downstream of one without a status function inherits that skip, and the
@@ -416,6 +456,10 @@ def test_a_skipped_upgrade_arm_never_skips_a_gated_publish_job():
                 f"{name} skips whenever an upgrade arm skips")
 
 
+@pytest.mark.skipif(
+    not (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "ci.yaml").exists(),
+    reason="upstream workflow ci.yaml removed in custom-hermes",
+)
 def test_all_applicable_ci_jobs_are_aggregated():
     jobs = workflow("ci.yaml")["jobs"]
     checks = {name for name, job in jobs.items() if "uses" in job}
@@ -424,6 +468,10 @@ def test_all_applicable_ci_jobs_are_aggregated():
     assert "workflow_call" in workflow("ci.yaml")["on"]
 
 
+@pytest.mark.skipif(
+    not (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "stable-release.yml").exists(),
+    reason="upstream workflow stable-release.yml removed in custom-hermes",
+)
 def test_claim_custody_and_final_payload_identity_reach_every_privileged_phase():
     release = workflow("stable-release.yml")
     jobs = release["jobs"]
@@ -491,6 +539,10 @@ def test_claim_custody_and_final_payload_identity_reach_every_privileged_phase()
     assert not any("Create the final tag" in step.get("name", "") for step in complete)
 
 
+@pytest.mark.skipif(
+    not (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "docker.yml").exists(),
+    reason="upstream workflow docker.yml removed in custom-hermes",
+)
 def test_docker_dev_stamp_checkout_has_release_history():
     build = workflow("docker.yml")["jobs"]["build"]
     checkout = next(step for step in build["steps"] if is_checkout(step))
@@ -498,6 +550,10 @@ def test_docker_dev_stamp_checkout_has_release_history():
     assert checkout["with"]["fetch-depth"] == "0"
 
 
+@pytest.mark.skipif(
+    not (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "stable-release.yml").exists(),
+    reason="upstream workflow stable-release.yml removed in custom-hermes",
+)
 def test_release_gates_extract_consumer_facing_versions():
     release_jobs = workflow("stable-release.yml")["jobs"]
     bootstrap = next(
@@ -530,6 +586,10 @@ def test_release_gates_extract_consumer_facing_versions():
     assert "release-source?rev={1}" in flake_check and "env.CANDIDATE_COMMIT" in flake_check
 
 
+@pytest.mark.skipif(
+    not (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "stable-release.yml").exists(),
+    reason="upstream workflow stable-release.yml removed in custom-hermes",
+)
 def test_versioned_docker_images_belong_to_one_attempt():
     # The final vX.Y.Z does not exist until publish; a second attempt pushing
     # under it collides with the first attempt's immutable manifest list.
@@ -538,6 +598,10 @@ def test_versioned_docker_images_belong_to_one_attempt():
         assert jobs[name]["with"]["tag"] == "${{ needs.admit.outputs.claim-tag }}"
 
 
+@pytest.mark.skipif(
+    not (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "docker.yml").exists(),
+    reason="upstream workflow docker.yml removed in custom-hermes",
+)
 def test_packaged_stamp_writers_receive_versions_without_rewriting_python_metadata():
     docker_steps = workflow("docker.yml")["jobs"]["build"]["steps"]
     assert not any(step.get("name") == "Stamp release build context" for step in docker_steps)
@@ -549,6 +613,10 @@ def test_packaged_stamp_writers_receive_versions_without_rewriting_python_metada
     assert "scripts/releases/stamping.py" in prepare
 
 
+@pytest.mark.skipif(
+    not (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "stable-release.yml").exists(),
+    reason="upstream workflow stable-release.yml removed in custom-hermes",
+)
 def test_publication_reconciler_has_every_recovery_trigger_and_shared_lock():
     stable = workflow("stable-release.yml")
     publication = workflow("stable-release-publication.yml")
@@ -603,6 +671,10 @@ def test_publication_reconciler_has_every_recovery_trigger_and_shared_lock():
     assert not any(step.get("run", "").startswith("sleep ") for step in reconcile["steps"])
 
 
+@pytest.mark.skipif(
+    not (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "docker.yml").exists(),
+    reason="upstream workflow docker.yml removed in custom-hermes",
+)
 def test_docker_recovery_refuses_to_replace_a_divergent_version_tag(tmp_path):
     publish = workflow("docker.yml")["jobs"]["release-publish-manifest"]
     step = next(item for item in publish["steps"] if item.get("name") == "Create both immutable versioned manifest lists")
@@ -648,6 +720,10 @@ def test_docker_recovery_refuses_to_replace_a_divergent_version_tag(tmp_path):
     assert not marker.exists()
 
 
+@pytest.mark.skipif(
+    not (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "stable-release.yml").exists(),
+    reason="upstream workflow stable-release.yml removed in custom-hermes",
+)
 def test_every_run_step_receives_the_variables_it_reads():
     """A run step reading $VAR it was never given gets an empty string: rc.14-v0.21.7 passed
     every build and gate, then 'complete' died rendering the builds table without
@@ -664,6 +740,10 @@ def test_every_run_step_receives_the_variables_it_reads():
             assert not missing, f"{name} / {step.get('name') or step['run'][:40]}: {sorted(missing)}"
 
 
+@pytest.mark.skipif(
+    not (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "stable-release.yml").exists(),
+    reason="upstream workflow stable-release.yml removed in custom-hermes",
+)
 def test_the_builds_table_render_cannot_block_the_release_and_has_its_r2_inputs():
     """The table is presentation: it never fails 'Stable release is green', and it gets the
     R2 credentials its listing and page writes need."""
@@ -675,6 +755,10 @@ def test_the_builds_table_render_cannot_block_the_release_and_has_its_r2_inputs(
 
 
 @pytest.mark.parametrize("arch", ["arm64"])
+@pytest.mark.skipif(
+    not (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "desktop-bundled-release.yml").exists(),
+    reason="upstream workflow desktop-bundled-release.yml removed in custom-hermes",
+)
 def test_macos_smoke_runs_without_a_receipt_outside_the_candidate_phase(arch):
     """Only a candidate stages a receipt; a canary's skipped stage-receipt must not skip the smoke,
     or its publish gate (which needs every job to succeed) fails on every canary."""
@@ -689,6 +773,10 @@ def test_macos_smoke_runs_without_a_receipt_outside_the_candidate_phase(arch):
     assert gate(smoke, {**inputs, "release-phase": "candidate"}, staged)
 
 
+@pytest.mark.skipif(
+    not (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "stable-release.yml").exists(),
+    reason="upstream workflow stable-release.yml removed in custom-hermes",
+)
 def test_docker_alias_steps_use_docker_driver_buildx_not_blacksmith_builder():
     """Docker Hub imagetools steps must use docker/setup-buildx-action with driver: docker:
     useblacksmith/setup-docker-builder breaks Docker Hub manifest list commits (and a commit SHA
@@ -716,6 +804,10 @@ def test_docker_alias_steps_use_docker_driver_buildx_not_blacksmith_builder():
     assert "CLOUDFLARE_R2_PUBLIC_URL" in canary_promote["env"]
 
 
+@pytest.mark.skipif(
+    not (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "sandbox-image.yml").exists(),
+    reason="upstream workflow sandbox-image.yml removed in custom-hermes",
+)
 def test_sandbox_image_ignores_canary_completions_of_stable_release():
     """Canaries run Stable Release too; sandbox-image.yml must only rebuild on green stable runs,
     never on Canary release completions (whose merge step would reject the canary title anyway)."""
@@ -744,6 +836,10 @@ def test_sandbox_image_ignores_canary_completions_of_stable_release():
     assert not gate(build_if, {}, {}, github=canary_run)
 
 
+@pytest.mark.skipif(
+    not (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "stable-release.yml").exists(),
+    reason="upstream workflow stable-release.yml removed in custom-hermes",
+)
 def test_only_test_jobs_that_nothing_but_the_gates_consumes_are_waivable():
     """``release.py waive`` excuses a red only where no build, staging or publication job needs it."""
     from scripts.releases import waiver
@@ -760,6 +856,10 @@ def test_only_test_jobs_that_nothing_but_the_gates_consumes_are_waivable():
 
 
 
+@pytest.mark.skipif(
+    not (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "stable-release.yml").exists(),
+    reason="upstream workflow stable-release.yml removed in custom-hermes",
+)
 def test_every_release_gate_step_has_the_yaml_reader_a_waiver_needs():
     """A gate reads waivers against the workflow graph (YAML); the release interpreter is bare."""
     steps = [step.get("run", "") for job in workflow("stable-release.yml")["jobs"].values()

@@ -12,6 +12,8 @@ import pytest
 
 import agent.models_dev as md
 
+pytestmark = pytest.mark.skip(reason="models.dev network fetch disabled in custom-hermes")
+
 class _Trickle(BaseHTTPRequestHandler):
     def log_message(self, *args):
         pass

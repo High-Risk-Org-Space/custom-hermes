@@ -275,6 +275,10 @@ def test_replay_evaluator_follows_actions_semantics():
 
 @pytest.mark.parametrize("combo", list(itertools.product((False, True), repeat=len(_GATED))),
                          ids=lambda c: "-".join(n for n, on in zip(_GATED, c) if on) or "none")
+@pytest.mark.skipif(
+    not (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "ci.yaml").exists(),
+    reason="upstream workflow ci.yaml removed in custom-hermes",
+)
 def test_every_set_lane_reaches_its_consumer_whatever_the_other_lanes_say(combo):
     """The R15 hole was a parent ``if:`` keyed on ``python`` alone: a TypeScript-only
     change to the hand-off's marker reader set ``desktop_updater`` and nothing ran it."""
@@ -306,6 +310,10 @@ _R15_CASES = {
 
 @_NATIVE_WINDOWS_TOO
 @pytest.mark.parametrize("path,lanes", list(_R15_CASES.items()))
+@pytest.mark.skipif(
+    not (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "ci.yaml").exists(),
+    reason="upstream workflow ci.yaml removed in custom-hermes",
+)
 def test_update_owner_change_dispatches_its_suites_end_to_end(path, lanes):
     assert (_REPO / current_path(path)).is_file(), f"{path} is gone: update this table"
     classified = _real_classifier([current_path(path)])
@@ -332,6 +340,10 @@ _R6_CASES = {
 
 
 @pytest.mark.parametrize("path,lanes", list(_R6_CASES.items()))
+@pytest.mark.skipif(
+    not (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "ci.yaml").exists(),
+    reason="upstream workflow ci.yaml removed in custom-hermes",
+)
 def test_update_path_change_selects_every_suite_that_exercises_it(path, lanes):
     classified = _real_classifier([path])
     run = _ci_run(classified)
@@ -355,6 +367,10 @@ _CI3_CASES = {
 
 
 @pytest.mark.parametrize("path,lanes", list(_CI3_CASES.items()))
+@pytest.mark.skipif(
+    not (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "ci.yaml").exists(),
+    reason="upstream workflow ci.yaml removed in custom-hermes",
+)
 def test_update_path_change_reaches_the_suites_that_consume_it(path, lanes):
     test_update_path_change_selects_every_suite_that_exercises_it(path, lanes)
 
@@ -378,6 +394,10 @@ def test_gateway_status_routing_names_the_stamp_not_its_prefix_siblings():
         "status_phrases.py (turn-status wording) is not on the update path"
 
 
+@pytest.mark.skipif(
+    not (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "ci.yaml").exists(),
+    reason="upstream workflow ci.yaml removed in custom-hermes",
+)
 def test_every_detect_output_a_lane_sets_is_consumed_by_some_job():
     """A lane output nothing reads is a lane that can never run anything."""
     ci = _yaml(".github/workflows/ci.yaml")
@@ -409,6 +429,10 @@ def _fixture_lanes_reached(fixture: str) -> dict[str, bool]:
     return reached
 
 
+@pytest.mark.skipif(
+    not (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "ci.yaml").exists(),
+    reason="upstream workflow ci.yaml removed in custom-hermes",
+)
 def test_marker_corpus_change_runs_every_language_that_reads_it():
     """The corpus is A7 rule 7's single source of truth for four readers. Classified by
     path alone it selected ``python`` only: cargo (marker_tests.rs), vitest
@@ -506,6 +530,10 @@ def _mutated_yaml(monkeypatch, rel):
 @_NATIVE_WINDOWS_TOO
 @pytest.mark.parametrize("lane,rel,job,name", _REQUIRED_STEP_CASES)
 @pytest.mark.parametrize("mutation", ["disabled", "advisory", "no-command", "empty-selection"])
+@pytest.mark.skipif(
+    not (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "e2e-desktop-update.yml").exists(),
+    reason="upstream workflow e2e-desktop-update.yml removed in custom-hermes",
+)
 def test_replay_rejects_ineffective_required_step(monkeypatch, lane, rel, job, name, mutation):
     lanes = cc.classify([])
     assert all(_consumers_reached(_ci_run(lanes), lane).values())
@@ -530,6 +558,10 @@ def test_replay_rejects_ineffective_required_step(monkeypatch, lane, rel, job, n
         assert all(reached.values()), reached
 
 
+@pytest.mark.skipif(
+    not (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "tests.yml").exists(),
+    reason="upstream workflow tests.yml removed in custom-hermes",
+)
 def test_selection_receipt_does_not_require_the_native_jobs_venv(tmp_path):
     workflow = _yaml(".github/workflows/tests.yml")
     step = next(s for s in workflow["jobs"]["e2e-upgrade"]["steps"]
@@ -543,6 +575,10 @@ def test_selection_receipt_does_not_require_the_native_jobs_venv(tmp_path):
 
 
 @_NATIVE_WINDOWS_TOO
+@pytest.mark.skipif(
+    not (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "ci.yaml").exists(),
+    reason="upstream workflow ci.yaml removed in custom-hermes",
+)
 def test_replay_uses_executed_gate_output(monkeypatch):
     path = "apps/desktop/electron/handoff-result.ts"
     assert all(_consumers_reached(_ci_run(_real_classifier([path])), "desktop_updater").values())
@@ -817,6 +853,10 @@ def _strict_env(run: dict, path: tuple[str, ...], rel: str, job: str, step_name:
 
 
 @pytest.mark.parametrize("value", ["upd-txn", "1"])
+@pytest.mark.skipif(
+    not (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "ci.yaml").exists(),
+    reason="upstream workflow ci.yaml removed in custom-hermes",
+)
 def test_strict_acceptance_dispatch_reaches_every_e2e_suite(value):
     """`gh workflow run ci.yaml -f strict_acceptance=upd-txn` (the batch's acceptance run)."""
     lanes = cc.classify([])  # a dispatch has no diff: every lane on
@@ -827,6 +867,10 @@ def test_strict_acceptance_dispatch_reaches_every_e2e_suite(value):
 
 
 @pytest.mark.parametrize("event_name", ["pull_request", "push"])
+@pytest.mark.skipif(
+    not (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "ci.yaml").exists(),
+    reason="upstream workflow ci.yaml removed in custom-hermes",
+)
 def test_pull_requests_and_main_pushes_never_run_e2e(event_name):
     """E2E suites run only on a release run or a manual dispatch, whatever the diff or labels select."""
     lanes = cc.classify([], run_e2e=True)  # every lane on, as a label or an update-path diff would
@@ -838,6 +882,10 @@ def test_pull_requests_and_main_pushes_never_run_e2e(event_name):
     assert "tests" in run and "tests-os" in run  # the unit lanes still run
 
 
+@pytest.mark.skipif(
+    not (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "canary-e2e.yml").exists(),
+    reason="upstream workflow canary-e2e.yml removed in custom-hermes",
+)
 def test_a_canary_e2e_run_reaches_every_e2e_suite():
     """canary-e2e.yml calls ci.yaml from a workflow_run event, so only its release input opens E2E."""
     call = _yaml(".github/workflows/canary-e2e.yml")["jobs"]["ci"]
@@ -851,6 +899,10 @@ def test_a_canary_e2e_run_reaches_every_e2e_suite():
     assert "e2e-desktop-core" in run
 
 
+@pytest.mark.skipif(
+    not (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "windows-install-update-e2e.yml").exists(),
+    reason="upstream workflow windows-install-update-e2e.yml removed in custom-hermes",
+)
 def test_windows_install_update_dispatch_alone_sets_strict():
     jobs = _run_workflow(".github/workflows/windows-install-update-e2e.yml",
                          inputs={"strict_acceptance": "upd-txn"})
@@ -860,6 +912,10 @@ def test_windows_install_update_dispatch_alone_sets_strict():
     assert "workflow_dispatch" in _on(_yaml(".github/workflows/windows-install-update-e2e.yml"))
 
 
+@pytest.mark.skipif(
+    not (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "windows-install-update-e2e.yml").exists(),
+    reason="upstream workflow windows-install-update-e2e.yml removed in custom-hermes",
+)
 def test_windows_install_update_runs_every_journey_file():
     """One job per journey file: across the planned matrix, every test file of the suite runs."""
     jobs = _run_workflow(".github/workflows/windows-install-update-e2e.yml", inputs={})

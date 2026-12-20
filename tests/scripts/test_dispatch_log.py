@@ -10,6 +10,7 @@ from scripts.releases.channel_build import dispatch_command as channel_dispatch
 from scripts.releases.commit_build import tagless_dispatch_command as tagless_dispatch
 from scripts.releases.job_groups import ALL_JOBS
 from tests.ci.test_desktop_release_tag_admission import _workflow
+from pathlib import Path
 
 SHA = "a" * 40
 REPOSITORY = "fixture-owner/fixture-repo"
@@ -41,6 +42,10 @@ def env(**values):
     return base
 
 
+@pytest.mark.skipif(
+    not (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "desktop-bundled-release.yml").exists(),
+    reason="upstream workflow desktop-bundled-release.yml removed in custom-hermes",
+)
 def test_pre_build_setup_prints_the_dispatch_before_any_other_work():
     steps = _workflow()["jobs"]["validate"]["steps"]
     printed = steps[1]

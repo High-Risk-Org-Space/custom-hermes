@@ -604,6 +604,10 @@ def test_every_lane_reaches_the_composite_action():
     assert lanes - action_outputs == set(), "lane(s) missing from the composite action's outputs"
 
 
+@pytest.mark.skipif(
+    not (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "ci.yaml").exists(),
+    reason="upstream workflow ci.yaml removed in custom-hermes",
+)
 def test_classifier_runs_in_the_detect_jobs_sparse_checkout(tmp_path):
     """The detect job checks out only its sparse list; an import outside it fails CI on every PR."""
     steps = _yaml(".github/workflows/ci.yaml")["jobs"]["detect"]["steps"]
@@ -622,6 +626,10 @@ def test_classifier_runs_in_the_detect_jobs_sparse_checkout(tmp_path):
     assert "e2e_upgrade=true" in run.stdout.splitlines()
 
 
+@pytest.mark.skipif(
+    not (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "ci.yaml").exists(),
+    reason="upstream workflow ci.yaml removed in custom-hermes",
+)
 def test_ci_jobs_only_gate_on_detect_outputs_that_detect_actually_declares():
     """An ``if`` that reads an undeclared output resolves to the empty string.
 
@@ -674,6 +682,10 @@ _REAL_UPDATE_LANES = (
 
 
 @pytest.mark.parametrize("caller,job,called,lane", _REAL_UPDATE_LANES)
+@pytest.mark.skipif(
+    not (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "ci.yaml").exists(),
+    reason="upstream workflow ci.yaml removed in custom-hermes",
+)
 def test_real_update_suites_gate_the_merge_when_their_lane_fires(caller, job, called, lane):
     """A real-update suite that runs but cannot fail the merge is decoration.
 
@@ -692,6 +704,10 @@ def test_real_update_suites_gate_the_merge_when_their_lane_fires(caller, job, ca
         assert not body.get("continue-on-error"), f"{called}::{name} cannot fail the merge"
 
 
+@pytest.mark.skipif(
+    not (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "remote-backends.yml").exists(),
+    reason="upstream workflow remote-backends.yml removed in custom-hermes",
+)
 def test_remote_backends_lane_runs_test_files_that_exist_and_start_it():
     """The lane's test list and its path gate must agree: a renamed test file would
     otherwise drop silently out of the run (run_tests.sh skips a missing path) or stop
@@ -706,6 +722,10 @@ def test_remote_backends_lane_runs_test_files_that_exist_and_start_it():
     assert "scripts/run_tests.sh --fail-on-skip" in text
 
 
+@pytest.mark.skipif(
+    not (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "windows-venv-e2e.yml").exists(),
+    reason="upstream workflow windows-venv-e2e.yml removed in custom-hermes",
+)
 def test_windows_venv_e2e_runs_only_test_files_that_exist():
     """``run_tests.sh`` drops a missing path (or a ``::node`` selector) without
     a word, so a stale entry silently stops running on every wine2e push."""
@@ -822,6 +842,10 @@ def test_pull_request_labels_prefers_the_live_labels_over_the_replayed_event(tmp
     assert pull_request_labels() == ["run-e2e"]
 
 
+@pytest.mark.skipif(
+    not (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "catalog-tests.yml").exists(),
+    reason="upstream workflow catalog-tests.yml removed in custom-hermes",
+)
 def test_catalog_lane_runs_every_test_that_reads_the_shipped_catalog():
     """A catalog-only PR runs only the lane's discovered files, so a test that
     reads the real ``plugin-catalog/`` must be among them."""
