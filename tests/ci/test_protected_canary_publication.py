@@ -29,13 +29,14 @@ from tests.ci.desktop_release_roles import commit_claim_stagers, native_builds, 
 from tests.ci.test_desktop_release_tag_admission import _git, _seed_repo
 from tests.scripts.test_release_r2 import r2_server
 
-pytestmark = pytest.mark.skipif(
-    not (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "desktop-bundled-release.yml").exists(),
-    reason="upstream workflow desktop-bundled-release.yml removed in custom-hermes",
-)
-
 ROOT = Path(__file__).resolve().parents[2]
-pytestmark = pytest.mark.platforms("posix")
+pytestmark = [
+    pytest.mark.platforms("posix"),
+    pytest.mark.skipif(
+        not (ROOT / ".github" / "workflows" / "desktop-bundled-release.yml").exists(),
+        reason="upstream workflow desktop-bundled-release.yml removed in custom-hermes",
+    ),
+]
 
 
 def workflow_jobs():
