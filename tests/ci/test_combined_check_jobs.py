@@ -13,6 +13,11 @@ from pathlib import Path
 import pytest
 from ruamel.yaml import YAML
 
+pytestmark = pytest.mark.skipif(
+    not (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "repo-guards.yml").exists(),
+    reason="upstream workflow repo-guards.yml removed in custom-hermes",
+)
+
 ROOT = Path(__file__).resolve().parents[2]
 COMBINED = (("repo-guards.yml", "guards"), ("lint.yml", "lint"))
 # Steps that must keep the default success(): the clean-worktree check skips after a failed step

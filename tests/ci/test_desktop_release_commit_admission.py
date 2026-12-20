@@ -10,6 +10,7 @@ import sys
 from scripts.releases.commit_build import publish_receipt, receipt_tag
 from scripts.releases.versioning import tag_record
 from tests.ci.test_desktop_release_tag_admission import _child_env, _git, _seed_repo, _workflow, _BASH
+import pytest
 
 
 def _admission_script():
@@ -44,6 +45,10 @@ def run_admission(clone, env):
                           capture_output=True, text=True, encoding='utf-8', timeout=60, check=False)
 
 
+@pytest.mark.skipif(
+    not (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "desktop-bundled-release.yml").exists(),
+    reason="upstream workflow desktop-bundled-release.yml removed in custom-hermes",
+)
 def test_mixed_dispatch_is_refused_before_loading_repository_code(tmp_path):
     _, clone = _seed_repo(tmp_path)
     package = clone / 'scripts/releases'
@@ -64,6 +69,10 @@ def test_mixed_dispatch_is_refused_before_loading_repository_code(tmp_path):
         assert not {'sha', 'channel', 'payload-version'} & outputs.keys()
 
 
+@pytest.mark.skipif(
+    not (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "desktop-bundled-release.yml").exists(),
+    reason="upstream workflow desktop-bundled-release.yml removed in custom-hermes",
+)
 def test_trusted_dispatch_admits_a_pushed_feature_without_switching_checkout(tmp_path):
     origin, clone = _seed_repo(tmp_path)
     main = _git('rev-parse', 'HEAD', cwd=clone)

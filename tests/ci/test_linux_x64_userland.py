@@ -11,6 +11,10 @@ from tests.ci.test_desktop_release_tag_admission import _workflow
 
 @pytest.mark.platforms("linux")
 @pytest.mark.parametrize("target", ["linux-x64", "linux-arm64"])
+@pytest.mark.skipif(
+    not (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "desktop-bundled-release.yml").exists(),
+    reason="upstream workflow desktop-bundled-release.yml removed in custom-hermes",
+)
 def test_linux_workflow_shell_selects_the_right_userland(tmp_path, target):
     job = _workflow()["jobs"][f"build-{target}"]
     # GitHub validates step shells before a matrix row exists. The runner passes

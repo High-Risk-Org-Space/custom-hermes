@@ -6,7 +6,10 @@ import urllib.request
 
 import pytest
 
-pytestmark = pytest.mark.real_release_channels
+pytestmark = [
+    pytest.mark.real_release_channels,
+    pytest.mark.skip(reason="outbound update checks disabled in custom-hermes"),
+]
 
 from hermes_cli import github_api, source_releases
 

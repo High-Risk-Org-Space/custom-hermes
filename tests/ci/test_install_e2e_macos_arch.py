@@ -11,6 +11,11 @@ from pathlib import Path
 import hermes_yaml
 import pytest
 
+pytestmark = pytest.mark.skipif(
+    not (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "install-e2e-macos-run.yml").exists(),
+    reason="upstream workflow install-e2e-macos-run.yml removed in custom-hermes",
+)
+
 ROOT = Path(__file__).resolve().parents[2]
 WORKFLOW = ROOT / ".github" / "workflows" / "install-e2e-macos-run.yml"
 

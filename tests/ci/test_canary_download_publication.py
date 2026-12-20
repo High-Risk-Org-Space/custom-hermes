@@ -7,6 +7,12 @@ import pytest
 from scripts.releases import lanes, stable
 from tests.ci.desktop_release_roles import gate
 from tests.ci.test_stable_release_graph import workflow
+from pathlib import Path
+
+pytestmark = pytest.mark.skipif(
+    not (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "stable-release.yml").exists(),
+    reason="upstream workflow stable-release.yml removed in custom-hermes",
+)
 
 
 def reachable_renderers(jobs, needs, selected, policy):

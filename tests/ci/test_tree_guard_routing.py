@@ -14,6 +14,12 @@ import pytest
 from hermes_agent.compat.paths import current_path
 from tests.ci import _gha_expr as gha
 from tests.ci.test_update_ci_routing import _REPO, _ci_run, _real_classifier
+from pathlib import Path
+
+pytestmark = pytest.mark.skipif(
+    not (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "ci.yaml").exists(),
+    reason="upstream workflow ci.yaml removed in custom-hermes",
+)
 
 # scripts/check name -> the script it runs; a step may call either.
 _TREE_GUARDS = {

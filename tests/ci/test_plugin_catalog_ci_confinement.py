@@ -193,6 +193,10 @@ def _shadowed_parser_import(tp, origin, sha):
     _bundled_native_binary, _committed_bytecode,
     _log_forging_filename, _shadowed_parser_import,
 ], ids=lambda f: f.__name__.lstrip("_"))
+@pytest.mark.skipif(
+    not (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "plugin-catalog-ci.yml").exists(),
+    reason="upstream workflow plugin-catalog-ci.yml removed in custom-hermes",
+)
 def test_bypass_fails_the_gate(tmp_path, origin, case):
     sha = _git(origin, "rev-parse", "HEAD")
     entry, expected = case(tmp_path, origin, sha)
@@ -224,6 +228,10 @@ def _gh_stub(tmp_path: Path, rc: int) -> Path:
     return log
 
 
+@pytest.mark.skipif(
+    not (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "plugin-catalog-ci.yml").exists(),
+    reason="upstream workflow plugin-catalog-ci.yml removed in custom-hermes",
+)
 def test_an_attested_binary_is_verified_against_the_pin_and_then_allowed(tmp_path, origin):
     path = _attested_binary(origin)
     sha = _git(origin, "rev-parse", "HEAD")
@@ -239,6 +247,10 @@ def test_an_attested_binary_is_verified_against_the_pin_and_then_allowed(tmp_pat
                          "--predicate-type https://slsa.dev/provenance/v1")
 
 
+@pytest.mark.skipif(
+    not (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "plugin-catalog-ci.yml").exists(),
+    reason="upstream workflow plugin-catalog-ci.yml removed in custom-hermes",
+)
 def test_an_attested_binary_without_provenance_fails_the_gate(tmp_path, origin):
     path = _attested_binary(origin)
     _gh_stub(tmp_path, 1)
@@ -249,6 +261,10 @@ def test_an_attested_binary_without_provenance_fails_the_gate(tmp_path, origin):
     assert "PASS" not in res.stdout
 
 
+@pytest.mark.skipif(
+    not (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "plugin-catalog-ci.yml").exists(),
+    reason="upstream workflow plugin-catalog-ci.yml removed in custom-hermes",
+)
 def test_an_attested_self_updater_still_fails_the_self_updater_gate(tmp_path, origin):
     # Provenance proves origin, not behaviour: listing an updater script as attested must not
     # remove it from the tree the self-updater gate reads.
@@ -270,6 +286,10 @@ def test_an_attested_self_updater_still_fails_the_self_updater_gate(tmp_path, or
     '{$id:"https://raw.githubusercontent.com/ajv-validator/ajv/master/lib/refs/data.json#"}',
     "{$ref: 'https://raw.githubusercontent.com/ajv-validator/ajv/master/lib/refs/data.json#'}",
 ], ids=["spaced", "quoted-key", "minified", "ref-single-quote"])
+@pytest.mark.skipif(
+    not (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "plugin-catalog-ci.yml").exists(),
+    reason="upstream workflow plugin-catalog-ci.yml removed in custom-hermes",
+)
 def test_ajv_bundled_meta_schema_url_is_not_a_self_updater(tmp_path, origin, declaration):
     # ajv ships its draft-06 meta-schema with $id/$ref pointing at a raw.githubusercontent.com
     # URL, in whatever quoting/spacing the bundler emitted. The string is an inert JSON-schema
@@ -305,6 +325,10 @@ _AJV_ID = "https://raw.githubusercontent.com/ajv-validator/ajv/master/lib/refs/d
     "const s = {$id: 'https://raw.githubusercontent.com/o/r/main/plugin.js'}; fetch(s.$id)",
 ], ids=["refs_traversal", "data_json_traversal", "beside_ajv_id", "fetch_base", "arrow_fn_base",
         "other_url_declared"])
+@pytest.mark.skipif(
+    not (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "plugin-catalog-ci.yml").exists(),
+    reason="upstream workflow plugin-catalog-ci.yml removed in custom-hermes",
+)
 def test_a_real_fetch_near_or_disguised_as_the_ajv_id_still_fails(tmp_path, origin, source):
     # The exemption removes ONLY the inert ajv $id/$ref declaration; any real GitHub fetch that
     # remains -- a sibling/traversal path, a fetch beside the id, or the id reused as a fetch
@@ -319,6 +343,10 @@ def test_a_real_fetch_near_or_disguised_as_the_ajv_id_still_fails(tmp_path, orig
     assert "PASS" not in res.stdout
 
 
+@pytest.mark.skipif(
+    not (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "plugin-catalog-ci.yml").exists(),
+    reason="upstream workflow plugin-catalog-ci.yml removed in custom-hermes",
+)
 def test_an_attested_binaries_path_that_climbs_out_fails_the_gate(tmp_path, origin):
     log = _gh_stub(tmp_path, 0)
     entry = _entry(tmp_path, "evil.yaml", _git(origin, "rev-parse", "HEAD"),
@@ -329,6 +357,10 @@ def test_an_attested_binaries_path_that_climbs_out_fails_the_gate(tmp_path, orig
     assert not log.exists()
 
 
+@pytest.mark.skipif(
+    not (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "plugin-catalog-ci.yml").exists(),
+    reason="upstream workflow plugin-catalog-ci.yml removed in custom-hermes",
+)
 def test_one_entry_cannot_skip_or_impersonate_the_others(tmp_path, origin):
     """Plugin code that drains stdin must not consume the remaining entry list,
     and an entry whose parser dies must fail itself rather than inherit the
@@ -358,6 +390,10 @@ def test_one_entry_cannot_skip_or_impersonate_the_others(tmp_path, origin):
     {"subdir": None},
     {"subdir": "plugin", "alias": True},
 ], ids=["subdir-entry", "repo-root", "null-subdir", "in-clone-symlink"])
+@pytest.mark.skipif(
+    not (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "plugin-catalog-ci.yml").exists(),
+    reason="upstream workflow plugin-catalog-ci.yml removed in custom-hermes",
+)
 def test_legit_entry_passes_the_gate(tmp_path, origin, fields):
     if fields.pop("alias", False):
         (origin / "plugin" / "alias.yaml").symlink_to("plugin.yaml")
@@ -372,6 +408,10 @@ def test_legit_entry_passes_the_gate(tmp_path, origin, fields):
     {}, {"subdir": None}, {"subdir": "../x"}, {"subdir": 5},
     {"repo": "https://x/y\n::error::x"}, {"sha": "a" * 40 + "\n"},
 ])
+@pytest.mark.skipif(
+    not (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "plugin-catalog-ci.yml").exists(),
+    reason="upstream workflow plugin-catalog-ci.yml removed in custom-hermes",
+)
 def test_structural_and_pinned_gates_agree(tmp_path, origin, mut):
     """The field rules live in both the parse step and the structural validator
     (different environments); the same entry must get the same verdict."""
@@ -422,6 +462,10 @@ NEW = {"plugin-catalog/new.yaml": "name: new\n"}
                           ".github/workflows/x.yml": "on: push\n"}), 0, [], None),
 ], ids=["rename", "typechange", "entry-plus-tooling", "sha-bump",
         "entry-plus-email-map", "readme-docs-ci-only"])
+@pytest.mark.skipif(
+    not (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "plugin-catalog-ci.yml").exists(),
+    reason="upstream workflow plugin-catalog-ci.yml removed in custom-hermes",
+)
 def test_changed_entries_step(tmp_path, change, rc, listed, text):
     """Renames and typechanges must reach the pinned gate; an entry PR that also
     touches tooling fails before any clone, while email maps and entry-free

@@ -64,6 +64,10 @@ def _preflight_step(job: dict) -> tuple[int, dict]:
     return matches[0]
 
 
+@pytest.mark.skipif(
+    not (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "desktop-bundled-release.yml").exists(),
+    reason="upstream workflow desktop-bundled-release.yml removed in custom-hermes",
+)
 def test_darwin_legs_verify_notary_credentials_after_writing_key_and_before_building():
     jobs = load()["jobs"]
     legs = native_builds(jobs)
@@ -302,6 +306,10 @@ def test_check_notary_auth_handles_success_timeout_oserror_and_redacts_secrets(t
 
 
 @pytest.mark.platforms("posix")
+@pytest.mark.skipif(
+    not (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "desktop-bundled-release.yml").exists(),
+    reason="upstream workflow desktop-bundled-release.yml removed in custom-hermes",
+)
 def test_workflow_write_and_preflight_steps_replay_end_to_end(tmp_path: Path):
     jobs = load()["jobs"]
     release_job = jobs[native_builds(jobs)[("darwin-arm64", "release")]]

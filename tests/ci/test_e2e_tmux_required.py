@@ -53,6 +53,10 @@ def test_every_tmux_suite_uses_the_gate_instead_of_a_bare_skip():
     assert not ungated, ungated
 
 
+@pytest.mark.skipif(
+    not (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "tests.yml").exists(),
+    reason="upstream workflow tests.yml removed in custom-hermes",
+)
 def test_the_e2e_job_requires_tmux():
     yaml = pytest.importorskip("hermes_yaml")
     job = yaml.safe_load((_REPO / ".github" / "workflows" / "tests.yml").read_text(encoding="utf-8"))["jobs"]["e2e"]

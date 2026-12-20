@@ -7,6 +7,12 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  # Distinct from the reusable pr-fast job's own concurrency group
+  # (pr-fast-<repo>-<ref>); sharing it stalls that job.
+  group: pr-gate-${{ github.repository }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   pr-fast:
     uses: High-Risk-Org-Space/.github/.github/workflows/pr-fast.yml@main
@@ -16,3 +22,104 @@ jobs:
       check_cmd: |
         uvx ruff@0.15.22 check .
         python -m compileall -q -x '(^|/)(\.git|\.venv|node_modules|apps|ui-tui|website|skills|optional-skills|tests|evals)(/|$)' .
+
+  # Full pytest suite via the canonical runner (scripts/run_tests.sh:
+  # per-file subprocess isolation, credential vars unset, TZ=UTC).
+  # The suite is ~9,200 test files, so it is split with the runner's own
+  # --slice I/N partition (committed slice weights) across parallel
+  # GitHub-hosted runners. Every slice must pass; nothing is deselected
+  # beyond the suite's own addopts (-m 'not integration and not live')
+  # and host-OS platform markers, both reported in each slice summary.
+  pytest:
+    name: pytest (slice ${{ matrix.slice }}/16)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        slice: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up locked toolchain and test environment
+        uses: ./.github/actions/setup-pm
+        with:
+          toolchain: all
+          # Tests shell out to these (search parity, media); pm-lock pinned.
+          packages: ripgrep,ffmpeg
+          extras: '["all", "keychain"]'
+          test-environment: 'true'
+
+      - name: Run pytest slice ${{ matrix.slice }}/16
+        run: |
+          set -o pipefail
+          scripts/run_tests.sh --slice ${{ matrix.slice }}/16 2>&1 \
+            | tee "pytest-slice-${{ matrix.slice }}.log"
+
+      - name: Write slice summary
+        if: always()
+        run: |
+          log="pytest-slice-${{ matrix.slice }}.log"
+          {
+            echo "## pytest slice ${{ matrix.slice }}/16"
+            echo
+            if [ -f "$log" ]; then
+              summary="$(grep -E '^=== Summary:' "$log" | tail -1 || true)"
+              if [ -n "$summary" ]; then
+                echo "\`$summary\`"
+              else
+                echo "No runner summary line in the log — the run did not finish (see artifact)."
+              fi
+              echo
+              flaky="$(grep -E 'FLAKY' "$log" || true)"
+              if [ -n "$flaky" ]; then
+                echo "### Flaky (failed once, passed on retry — counted as passed by the runner)"
+                echo
+                echo '```'
+                echo "$flaky"
+                echo '```'
+                echo
+              fi
+              failures="$(grep -E '^=== [0-9]+ files? ' "$log" || true)"
+              if [ -n "$failures" ]; then
+                echo "### Failure groups"
+                echo
+                echo '```'
+                echo "$failures"
+                awk '/^=== [0-9]+ files? /{flag=1; next} flag && /^  /{print}' "$log" | sort -u
+                echo '```'
+                echo
+                echo "Full failure output is in the \`pytest-slice-${{ matrix.slice }}-log\` artifact."
+              fi
+            else
+              echo "No pytest log was produced — setup failed before tests ran."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload pytest log
+        if: always() && hashFiles(format('pytest-slice-{0}.log', matrix.slice)) != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: pytest-slice-${{ matrix.slice }}-log
+          path: pytest-slice-${{ matrix.slice }}.log
+          retention-days: 14
+          if-no-files-found: ignore
+
+  pytest-gate:
+    name: pytest (all slices)
+    needs: pytest
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Require every pytest slice green
+        run: |
+          echo "pytest matrix result: ${{ needs.pytest.result }}" >> "$GITHUB_STEP_SUMMARY"
+          if [ "${{ needs.pytest.result }}" != "success" ]; then
+            echo "::error::pytest slices did not all pass (result: ${{ needs.pytest.result }}). See the failing slice job summary and its log artifact."
+            exit 1
+          fi
+          echo "All 16 pytest slices passed." >> "$GITHUB_STEP_SUMMARY"

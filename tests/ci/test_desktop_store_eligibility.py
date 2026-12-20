@@ -13,6 +13,12 @@ import pytest
 
 from tests.ci.desktop_release_roles import native_builds, universal_assembler
 from tests.ci.test_desktop_release_tag_admission import _BASH, _child_env, _workflow
+from pathlib import Path
+
+pytestmark = pytest.mark.skipif(
+    not (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "desktop-bundled-release.yml").exists(),
+    reason="upstream workflow desktop-bundled-release.yml removed in custom-hermes",
+)
 
 
 @pytest.mark.parametrize('tag,commit,store', [

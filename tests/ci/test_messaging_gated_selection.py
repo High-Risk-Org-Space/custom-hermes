@@ -12,6 +12,11 @@ from pathlib import Path
 
 import pytest
 
+pytestmark = pytest.mark.skipif(
+    not (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "tests.yml").exists(),
+    reason="upstream workflow tests.yml removed in custom-hermes",
+)
+
 _REPO = Path(__file__).resolve().parents[2]
 _SDK_PROBE = re.compile(r"PathFinder\.find_spec\(\s*[\"'](discord|telegram|slack_bolt|slack_sdk)[\"']\s*\)")
 

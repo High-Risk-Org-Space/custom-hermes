@@ -27,6 +27,10 @@ from tests.ci.test_update_ci_routing import _REPO, _ci_run, _consumers_reached, 
     "pm/install.py",
     "hermes_cli/backup.py",
 ])
+@pytest.mark.skipif(
+    not (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "ci.yaml").exists(),
+    reason="upstream workflow ci.yaml removed in custom-hermes",
+)
 def test_second_hop_update_change_dispatches_real_update_consumers(path):
     lanes = _real_classifier([path])
     for lane in ("e2e_upgrade", "e2e_desktop_update"):

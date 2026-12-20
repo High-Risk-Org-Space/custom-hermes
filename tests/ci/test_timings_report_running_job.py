@@ -124,6 +124,10 @@ def test_report_steps_that_finish_before_collection_are_not_gate_time(monkeypatc
     assert [step["name"] for step in closed["steps"]] == ["Set up job", "Evaluate job results"]
 
 
+@pytest.mark.skipif(
+    not (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "ci.yaml").exists(),
+    reason="upstream workflow ci.yaml removed in custom-hermes",
+)
 def test_ci_yaml_cuts_the_gate_at_a_step_it_runs_before_the_report(monkeypatch, tmp_path):
     """The cut lapses silently (every finished step counts again) if the flag names no step of the
     gate, or never reaches collect_timings: run main() with the argv ci.yaml uses."""

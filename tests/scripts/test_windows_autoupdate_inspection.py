@@ -529,6 +529,10 @@ def _stage_universal_with_the_workflow_step(tmp_path: Path, server, base: str, *
     return staged, json.loads(receipt[0]) if receipt else None
 
 
+@pytest.mark.skipif(
+    not (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "desktop-bundled-release.yml").exists(),
+    reason="upstream workflow desktop-bundled-release.yml removed in custom-hermes",
+)
 def test_a_real_candidate_records_windows_autoupdate_from_the_bundle_jobs_verdict(
         tmp_path: Path, r2_server, https_origin, monkeypatch):  # health: allow F811 -- pytest injects the imported r2_server and https_origin fixtures by parameter name
     """The candidate-manifest job downloads metadata only, never the multi-GB per-arch bundles, so
@@ -561,6 +565,10 @@ def test_a_real_candidate_records_windows_autoupdate_from_the_bundle_jobs_verdic
     pytest.param(dict(tag="commit.20261130T120000Z-v1.2.3", archive="commit.20261130T120000Z-v1.2.3",
                       build_commit=RECEIPT_COMMIT), id="commit-claim"),
 ])
+@pytest.mark.skipif(
+    not (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "desktop-bundled-release.yml").exists(),
+    reason="upstream workflow desktop-bundled-release.yml removed in custom-hermes",
+)
 def test_the_staging_step_stages_bundles_without_a_verdict_it_cannot_or_need_not_record(
         tmp_path: Path, r2_server, claim):  # health: allow F811 -- pytest injects the imported r2_server fixture by parameter name
     """A claimed payload that predates the recorder must still stage its bundles (a missing verdict

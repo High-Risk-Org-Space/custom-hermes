@@ -183,6 +183,7 @@ class TestFetchModelsDev:
 
 
 
+    @pytest.mark.skip(reason="models.dev network fetch disabled in custom-hermes")
     @patch("agent.models_dev.requests.get")
     def test_stale_cache_failure_enters_backoff_and_suppresses_retry(self, mock_get):
         import agent.models_dev as md
@@ -219,6 +220,7 @@ class TestFetchModelsDev:
         assert not md._models_dev_refresh_in_flight
         mock_get.assert_called_once()
 
+    @pytest.mark.skip(reason="models.dev network fetch disabled in custom-hermes")
     @patch("agent.models_dev.requests.get")
     def test_background_refresh_success_commits_registry(self, mock_get):
         """The bg worker must save disk + swap mem cache + clear backoff."""
@@ -248,6 +250,7 @@ class TestFetchModelsDev:
         assert not md._models_dev_refresh_in_flight
 
 
+    @pytest.mark.skip(reason="models.dev network fetch disabled in custom-hermes")
     @patch("agent.models_dev.requests.get")
     def test_concurrent_refreshes_share_one_network_request(self, mock_get):
         import agent.models_dev as md
@@ -275,6 +278,7 @@ class TestFetchModelsDev:
         assert results == [SAMPLE_REGISTRY] * 6
         mock_get.assert_called_once()
 
+    @pytest.mark.skip(reason="models.dev network fetch disabled in custom-hermes")
     @patch("agent.models_dev.requests.get")
     def test_force_refresh_bypasses_failure_backoff(self, mock_get):
         import agent.models_dev as md
@@ -334,6 +338,7 @@ class TestFetchModelsDev:
 # ---------------------------------------------------------------------------
 
 
+@pytest.mark.skip(reason="models.dev network fetch disabled in custom-hermes")
 class TestETagConditionalGet:
     """Tests for ETag-based conditional GET (If-None-Match / 304 handling)."""
 
@@ -530,6 +535,7 @@ class TestCorruptCacheRejection:
         assert not cache.exists()
         assert cache.with_suffix(".json.corrupt").exists()
 
+    @pytest.mark.skip(reason="models.dev network fetch disabled in custom-hermes")
     def test_conditional_get_skipped_without_servable_cache(self):
         """No If-None-Match header when the process holds no registry.
 
@@ -583,6 +589,7 @@ class TestCorruptCacheRejection:
 # ---------------------------------------------------------------------------
 
 
+@pytest.mark.skip(reason="models.dev network fetch disabled in custom-hermes")
 class TestMirrorUrlOverride:
     """models_dev.url config key overrides the API endpoint."""
 

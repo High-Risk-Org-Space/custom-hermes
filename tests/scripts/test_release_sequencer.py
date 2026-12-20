@@ -12,6 +12,7 @@ import pytest
 from datetime import UTC
 
 from tests.scripts.test_release_r2 import r2_server
+from pathlib import Path
 
 
 def _claims(*rows):
@@ -943,6 +944,10 @@ def test_a_registry_error_never_rolls_the_aliases_back_to_the_desktop_head(monke
     assert len(probes) > failed_probes
 
 
+@pytest.mark.skipif(
+    not (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "stable-release.yml").exists(),
+    reason="upstream workflow stable-release.yml removed in custom-hermes",
+)
 def test_a_publish_that_died_before_the_retarget_is_repaired():
     from scripts.releases.sequencer import reconcile
 

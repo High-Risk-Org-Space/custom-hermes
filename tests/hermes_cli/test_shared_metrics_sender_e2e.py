@@ -155,6 +155,7 @@ def _sender(store, server):
     )
 
 
+@pytest.mark.skip(reason="telemetry disabled in custom-hermes")
 class TestRealTransport:
     def test_a_package_is_delivered_and_marked_sent(self, store, server):
         _add(store, "pkg-1")

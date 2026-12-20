@@ -5,6 +5,12 @@ from pathlib import Path
 from ruamel.yaml import YAML
 
 from tests.ci.workflow_steps import is_checkout
+import pytest
+
+pytestmark = pytest.mark.skipif(
+    not (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "stable-release.yml").exists(),
+    reason="upstream workflow stable-release.yml removed in custom-hermes",
+)
 
 ROOT = Path(__file__).resolve().parents[2]
 WORKFLOWS = ROOT / ".github/workflows"

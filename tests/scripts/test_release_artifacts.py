@@ -572,6 +572,10 @@ def candidate_workflow_step(tmp_path, r2_server, staged_candidate):
 
 @pytest.mark.parametrize('ambient_needs', [None, {job: {'result': 'skipped'} for job in SMOKE_RESULTS}])
 @pytest.mark.platforms('posix')
+@pytest.mark.skipif(
+    not (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "desktop-bundled-release.yml").exists(),
+    reason="upstream workflow desktop-bundled-release.yml removed in custom-hermes",
+)
 def test_candidate_smoke_survives_real_promotion_and_renderer(tmp_path, monkeypatch, r2_server, staged_candidate,
                                                            candidate_workflow_step, ambient_needs, https_origin):
     manifest, _, base = staged_candidate
@@ -599,6 +603,10 @@ def test_candidate_smoke_survives_real_promotion_and_renderer(tmp_path, monkeypa
 
 
 @pytest.mark.platforms('posix')
+@pytest.mark.skipif(
+    not (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "desktop-bundled-release.yml").exists(),
+    reason="upstream workflow desktop-bundled-release.yml removed in custom-hermes",
+)
 def test_candidate_smoke_admission_fails_before_publication(tmp_path, monkeypatch, r2_server, https_origin,
                                                             staged_candidate, candidate_workflow_step):
     manifest, _, base = staged_candidate

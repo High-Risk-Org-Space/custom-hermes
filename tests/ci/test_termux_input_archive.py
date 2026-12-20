@@ -41,6 +41,10 @@ def test_archive_reader_accepts_bom_without_changing_pin_authority(tmp_path):
         pinned_inputs(tmp_path, target="linux-arm64-bionic")
 
 
+@pytest.mark.skipif(
+    not (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "archive-inputs.yml").exists(),
+    reason="upstream workflow archive-inputs.yml removed in custom-hermes",
+)
 def test_archive_gate_uses_bootstrap_python_and_trusted_exact_revision():
     workflow = load("archive-inputs.yml")
     assert not {"pull_request", "pull_request_target"} & workflow["on"].keys()
@@ -78,6 +82,10 @@ def test_archive_gate_uses_bootstrap_python_and_trusted_exact_revision():
     assert archive_index < next(i for i, s in enumerate(steps) if s.get("id") == "install")
 
 
+@pytest.mark.skipif(
+    not (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "canary-release.yml").exists(),
+    reason="upstream workflow canary-release.yml removed in custom-hermes",
+)
 def test_scheduled_and_main_r2_consumers_skip_without_credentials():
     """Only explicit release runs may fail on missing R2; main and the nightly stay green."""
     prune = load("canary-release.yml")["jobs"]["prune"]

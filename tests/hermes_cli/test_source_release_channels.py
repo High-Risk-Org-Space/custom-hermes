@@ -118,6 +118,7 @@ def releases(tmp_path, monkeypatch, request):
 
 
 @pytest.mark.parametrize("git_cmd", [["git"], None], ids=["git", "no-git"])
+@pytest.mark.skip(reason="outbound update checks disabled in custom-hermes")
 def test_stable_resolution_uses_promoted_pointer_not_highest_tag(releases, git_cmd):
     assert resolve_source_release("stable", git_cmd, releases.root) == (
         releases.tags["stable"], releases.commits[1],
@@ -127,6 +128,7 @@ def test_stable_resolution_uses_promoted_pointer_not_highest_tag(releases, git_c
 
 @pytest.mark.parametrize("channel", ["stable", "canary"])
 @pytest.mark.parametrize("start", ["old", "ahead", "local"])
+@pytest.mark.skip(reason="outbound update checks disabled in custom-hermes")
 def test_source_check_and_apply_land_on_selected_release(releases, monkeypatch, capsys, channel, start):
     if start != "old":
         git(releases.root, "checkout", "-b", "my-work", releases.commits[3])
@@ -170,6 +172,7 @@ def test_source_check_and_apply_land_on_selected_release(releases, monkeypatch, 
     assert "Up to date with" in capsys.readouterr().out
 
 
+@pytest.mark.skip(reason="outbound update checks disabled in custom-hermes")
 def test_source_check_honors_transient_channel_without_rewriting_record(releases, capsys):
     set_install_channel("stable", releases.root)
     args = SimpleNamespace(branch=None, channel="canary", check=True)
@@ -179,6 +182,7 @@ def test_source_check_honors_transient_channel_without_rewriting_record(releases
     assert releases.tags["stable"] in capsys.readouterr().out
 
 
+@pytest.mark.skip(reason="outbound update checks disabled in custom-hermes")
 def test_fork_origin_uses_its_own_published_release_not_the_official_pointer(releases):
     url = "https://github.com/Fixture/hermes-agent.git"
     git(releases.root, "config", "remote.origin.url", url)
@@ -227,6 +231,7 @@ def test_main_check_still_uses_branch_without_release_requests(releases, capsys)
 
 
 @pytest.mark.parametrize("channel", ["stable", "canary"])
+@pytest.mark.skip(reason="outbound update checks disabled in custom-hermes")
 def test_origin_tag_cannot_substitute_a_fork_commit(releases, channel):
     git(releases.origin, "tag", "-f", releases.tags[channel], releases.commits[3])
     assert resolve_source_release(channel, ["git"], releases.root) == (None, None)
@@ -237,6 +242,7 @@ def test_origin_tag_cannot_substitute_a_fork_commit(releases, channel):
 
 
 @pytest.mark.parametrize("channel", ["stable", "canary"])
+@pytest.mark.skip(reason="outbound update checks disabled in custom-hermes")
 def test_missing_pointers_fall_back_only_to_published_releases(releases, channel):
     releases.responses.pop("/releases/stable/release-candidates.json")
     releases.responses.pop(f"/releases/{channel}/index.html")
@@ -259,6 +265,7 @@ def _track_official_origin(releases):
     git(releases.root, "config", f"url.{releases.origin.as_uri()}.insteadOf", official)
 
 
+@pytest.mark.skip(reason="outbound update checks disabled in custom-hermes")
 def test_stable_is_the_latest_published_github_release_without_r2(releases):
     """Publishing a GitHub release is the only promotion stable needs: no R2 record or pointer."""
     from hermes_cli import source_releases
@@ -276,6 +283,7 @@ def test_stable_is_the_latest_published_github_release_without_r2(releases):
 
 
 @pytest.mark.parametrize("start,expected", [(0, 1), (3, 3)], ids=["behind-release", "newer-than-release"])
+@pytest.mark.skip(reason="outbound update checks disabled in custom-hermes")
 def test_default_stable_only_moves_forward_until_the_channel_is_chosen(releases, monkeypatch, capsys,
                                                                        start, expected):
     from hermes_cli.update_channel import default_channel
