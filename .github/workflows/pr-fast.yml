@@ -8,7 +8,9 @@ permissions:
   contents: read
 
 concurrency:
-  group: pr-fast-${{ github.repository }}-${{ github.ref }}
+  # Distinct from the reusable pr-fast job's own concurrency group
+  # (pr-fast-<repo>-<ref>); sharing it stalls that job.
+  group: pr-gate-${{ github.repository }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
