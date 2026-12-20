@@ -48,6 +48,8 @@ jobs:
         uses: ./.github/actions/setup-pm
         with:
           toolchain: all
+          # Tests shell out to these (search parity, media); pm-lock pinned.
+          packages: ripgrep,ffmpeg
           extras: '["all"]'
           test-environment: 'true'
 
