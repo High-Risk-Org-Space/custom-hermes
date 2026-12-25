@@ -364,6 +364,8 @@ def test_offline_retirement_uses_qualified_build_before_current_stable(
 @pytest.mark.parametrize("transport", ["git", "shallow", "zip"])
 def test_retirement_refuses_to_downgrade_newer_source(
         source, monkeypatch, retired_channel_archive, transport):
+    # retired_channel_archive serves channel metadata from 127.0.0.1; opt in to verify downgrade refusal.
+    monkeypatch.setattr("hermes_cli.source_check._OUTBOUND_UPDATE_CHECKS_DISABLED", False)
     git(source.root, "checkout", "--detach", source.commits[2])
     if transport == "shallow":
         import shutil

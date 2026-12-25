@@ -63,6 +63,9 @@ def test_unattended_git_update_that_adds_a_tool_waits_for_review(installed, monk
     from hermes_cli.plugins_auto_update import apply_unattended, update_all_unattended
     from hermes_cli.plugins_cmd_update import dashboard_update_user_plugin
 
+    # Exercise the review gate against the local fixture repo despite the default offline policy.
+    monkeypatch.setattr("hermes_cli.source_check._OUTBOUND_UPDATE_CHECKS_DISABLED", False)
+
     _root, _home, repo, target, _state = installed
     old_head = _head(target)
     _version(repo, "2.0.0")
