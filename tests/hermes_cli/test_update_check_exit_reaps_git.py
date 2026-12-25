@@ -34,9 +34,11 @@ SHA = "a" * 40
 
 _CHILD = textwrap.dedent('''
     import sys, threading
-    from hermes_cli import source_releases
+    from hermes_cli import source_check, source_releases
 
     fake_git, cwd, marker = sys.argv[1:4]
+    # All GitHub responses are mocked below and git is a local fake script; opt in to test process reaping.
+    source_check._OUTBOUND_UPDATE_CHECKS_DISABLED = False
     answers = {
         "https://api.github.com/repos/o/r/releases/latest":
             {"draft": False, "prerelease": False, "tag_name": "v1.2.3"},
