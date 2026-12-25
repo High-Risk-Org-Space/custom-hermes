@@ -1665,7 +1665,7 @@ DEFAULT_CONFIG = {
         # Read-only plugin update-check cadence, hours (gateway tick; 0 disables). Applying stays
         # explicit: `hermes plugins update <name>`, or auto_apply below (catalog and tracked git
         # plugins, scan-gated by that same pipeline).
-        "auto_update_check_hours": 24,
+        "auto_update_check_hours": 0,
         # Opt-in unattended apply (`hermes plugins auto-update on`, Desktop's Plugins tab): catalog +
         # tracked git plugins, same scan/consent pipeline as the manual update (never a widened pin).
         "auto_apply": False,

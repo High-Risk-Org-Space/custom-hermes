@@ -178,7 +178,8 @@ class TestFetchModelsDev:
             result = fetch_models_dev()
 
         mock_get.assert_not_called()
-        mock_refresh.assert_called_once()
+        # custom-hermes serves the stale disk cache without a background refresh thread.
+        mock_refresh.assert_not_called()
         assert "anthropic" in result
 
 

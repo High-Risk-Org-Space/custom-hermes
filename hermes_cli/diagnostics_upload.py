@@ -11,6 +11,8 @@ from hermes_cli.debug_redaction import redact_debug_support_text
 
 # Overridable via env so the feature can be pointed at staging / a local dev NAS instance.
 NAS_BASE = os.environ.get("HERMES_DIAGNOSTICS_BASE_URL", "https://portal.nousresearch.com")
+_DIAGNOSTICS_UPLOAD_DISABLED = True
+_DIAGNOSTICS_UPLOAD_DISABLED_REASON = "Nous diagnostics uploads disabled in custom-hermes"
 _REQUEST_TIMEOUT = 30
 _UPLOAD_TIMEOUT = 120  # the PUT carries the gzipped log bundle, so a more generous window
 _USER_AGENT = "hermes-agent/debug-share"
@@ -18,6 +20,8 @@ _USER_AGENT = "hermes-agent/debug-share"
 
 def _urlopen_checked(url: str, data: bytes, method: str, headers: dict, *, timeout: int, what: str):
     """Send the request; raise ``RuntimeError`` on non-2xx and return the response body bytes."""
+    if _DIAGNOSTICS_UPLOAD_DISABLED:
+        raise RuntimeError(_DIAGNOSTICS_UPLOAD_DISABLED_REASON)
     req = urllib.request.Request(url, data=data, method=method, headers={**headers, "User-Agent": _USER_AGENT})
     with urllib.request.urlopen(req, timeout=timeout) as resp:
         status = getattr(resp, "status", None)

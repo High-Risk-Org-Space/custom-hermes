@@ -89,9 +89,14 @@ class _Response:
     body: str
 
 
+# Module-level flag, matching source_check.py. _post still raises as defense in depth.
+_SHARED_METRICS_SEND_DISABLED = True
+_SHARED_METRICS_SEND_DISABLED_REASON = "telemetry disabled in custom-hermes"
+
+
 def _post(endpoint: str, payload: bytes, *, timeout: int) -> _Response:
     """POST one package. Disabled in custom-hermes."""
-    raise urllib.error.URLError("telemetry disabled in custom-hermes")
+    raise urllib.error.URLError(_SHARED_METRICS_SEND_DISABLED_REASON)
     headers = {
         "Content-Type": "application/json",
         "User-Agent": "hermes-agent-shared-metrics/1",
@@ -476,6 +481,10 @@ class SharedMetricsSender:
         """Run one bounded pass, one claim+send at a time, re-checking consent before each
         send so revoking `send` mid-pass stops the remainder. Never raises."""
         outcome = SendOutcome()
+        # Disabled transport is not a retryable outage: do not claim, sleep, or defer.
+        # An injected post is a test seam and keeps exercising the retry contract.
+        if _SHARED_METRICS_SEND_DISABLED and self._post is _post:
+            return outcome
         seen: set[str] = set()
 
         for _ in range(MAX_PACKAGES_PER_PASS):

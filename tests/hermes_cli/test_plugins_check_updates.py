@@ -299,6 +299,7 @@ def test_ls_remote_lifecycle_current_available_applied(tmp_path, monkeypatch):
     sha1 = head()
     from hermes_cli.plugins_updates import default_ls_remote
     monkeypatch.setattr('hermes_cli.plugins_cmd._resolve_git_executable', _git_exe)
+    monkeypatch.setattr('hermes_cli.source_check._OUTBOUND_UPDATE_CHECKS_DISABLED', False)
     ls_remote = default_ls_remote
 
     plug = tmp_path / "plug"
@@ -375,6 +376,7 @@ def test_real_ls_remote_against_bare_repo(tmp_path, monkeypatch):
     )
     from hermes_cli.plugins_updates import default_ls_remote
     monkeypatch.setattr('hermes_cli.plugins_cmd._resolve_git_executable', _git_exe)
+    monkeypatch.setattr('hermes_cli.source_check._OUTBOUND_UPDATE_CHECKS_DISABLED', False)
     assert default_ls_remote(str(source)) == ""
 
 
@@ -530,8 +532,9 @@ def feed_redirect_server(monkeypatch):
         server.server_close()
 
 
-def test_default_fetch_refuses_intermediate_plaintext_redirect(feed_redirect_server):
+def test_default_fetch_refuses_intermediate_plaintext_redirect(feed_redirect_server, monkeypatch):
     from hermes_cli.plugins_updates import default_fetch
+    monkeypatch.setattr('hermes_cli.source_check._OUTBOUND_UPDATE_CHECKS_DISABLED', False)
 
     base, visited = feed_redirect_server
     with pytest.raises(ValueError, match="https://"):
@@ -539,8 +542,9 @@ def test_default_fetch_refuses_intermediate_plaintext_redirect(feed_redirect_ser
     assert visited == ["/start"]
 
 
-def test_default_fetch_follows_https_redirect(feed_redirect_server):
+def test_default_fetch_follows_https_redirect(feed_redirect_server, monkeypatch):
     from hermes_cli.plugins_updates import default_fetch
+    monkeypatch.setattr('hermes_cli.source_check._OUTBOUND_UPDATE_CHECKS_DISABLED', False)
 
     base, visited = feed_redirect_server
     assert default_fetch(base + "/secure") == "version: 1.2.0\n"
