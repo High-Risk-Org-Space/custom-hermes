@@ -381,6 +381,18 @@ def https_update_url(url: object) -> str:
     return text
 
 
+def _plugin_update_checks_disabled() -> bool:
+    from hermes_cli.source_check import _OUTBOUND_UPDATE_CHECKS_DISABLED
+
+    return _OUTBOUND_UPDATE_CHECKS_DISABLED
+
+
+def _plugin_update_checks_disabled_reason() -> str:
+    from hermes_cli.source_check import _OUTBOUND_UPDATE_CHECKS_DISABLED_REASON
+
+    return _OUTBOUND_UPDATE_CHECKS_DISABLED_REASON
+
+
 def default_fetch(url: str) -> str:
     """The real feed fetcher: url -> text (raises on failure).
 
@@ -397,8 +409,11 @@ def default_fetch(url: str) -> str:
                 raise ValueError("update_url redirect must use https://")
             return redirected
 
+    checked = https_update_url(url)
+    if _plugin_update_checks_disabled():
+        raise RuntimeError(_plugin_update_checks_disabled_reason())
     opener = urllib.request.build_opener(HTTPSFeedRedirectHandler())
-    with opener.open(https_update_url(url), timeout=_FETCH_TIMEOUT) as resp:
+    with opener.open(checked, timeout=_FETCH_TIMEOUT) as resp:
         data = resp.read(_MAX_FEED_BYTES)
     return data.decode("utf-8", errors="replace")
 
@@ -410,6 +425,9 @@ def default_ls_remote(source: str) -> str:
     imports plugins_cmd (which lazily imports this module) — no import
     cycle at module load.
     """
+    if _plugin_update_checks_disabled():
+        raise RuntimeError(_plugin_update_checks_disabled_reason())
+
     from hermes_cli.plugins_cmd import _resolve_git_executable, _run_plugin_git
 
     # Through the plugin git runner, like clone and pull: no terminal and no ambient credential
@@ -466,6 +484,8 @@ def run_checks(
 
 def _default_pypi_latest(dist: str) -> Optional[str]:
     """PyPI JSON API — the real fetcher (injectable in tests)."""
+    if _plugin_update_checks_disabled():
+        return None
     import urllib.request
 
     url = f"https://pypi.org/pypi/{dist}/json"

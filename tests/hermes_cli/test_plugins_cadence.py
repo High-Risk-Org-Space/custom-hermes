@@ -53,6 +53,15 @@ def test_zero_interval_disables(homed):
     assert cad.check_due(now=time.time(), interval_hours=0) is False
 
 
+def test_default_config_disables_plugin_update_checks(homed, monkeypatch, tmp_path):
+    """Unset user config must resolve through DEFAULT_CONFIG to 0, not the old 24h cadence."""
+    from hermes_cli.config_defaults import DEFAULT_CONFIG
+
+    assert DEFAULT_CONFIG["plugins"]["auto_update_check_hours"] == 0
+    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    assert cad.check_interval_hours() == 0
+
+
 def test_interval_reads_config(homed):
     assert cad.check_interval_hours(lambda s, k: None) == 0
     assert cad.check_interval_hours(lambda s, k: 6) == 6.0
@@ -66,10 +75,11 @@ def test_run_writes_receipt_and_marker(homed):
     def checks(directory):
         calls.append(directory)
         return [_Result("plug", update_available=True)]
-    result = cad.run_scheduled_check(run_checks_fn=checks, plugins_dir=homed / "plugins")
+    enabled = lambda section, key: 24 if key == "auto_update_check_hours" else False
+    result = cad.run_scheduled_check(run_checks_fn=checks, plugins_dir=homed / "plugins", config_get=enabled)
     assert result[0].name == "plug"
     assert receipts.latest()["outcome"] == "updates-available"
-    assert cad.run_scheduled_check(run_checks_fn=checks, plugins_dir=homed / "plugins") is None
+    assert cad.run_scheduled_check(run_checks_fn=checks, plugins_dir=homed / "plugins", config_get=enabled) is None
     assert len(calls) == 1
 
 
@@ -88,9 +98,10 @@ def test_damaged_install_records_do_not_stop_the_scheduled_check(homed):
         calls.append(directory)
         return [_Result("plug", update_available=True)]
 
-    assert cad.run_scheduled_check(run_checks_fn=checks, plugins_dir=plugins)[0].name == "plug"
+    enabled = lambda section, key: 24 if key == "auto_update_check_hours" else False
+    assert cad.run_scheduled_check(run_checks_fn=checks, plugins_dir=plugins, config_get=enabled)[0].name == "plug"
     assert receipts.latest()["outcome"] == "updates-available"
-    assert cad.run_scheduled_check(run_checks_fn=checks, plugins_dir=plugins) is None
+    assert cad.run_scheduled_check(run_checks_fn=checks, plugins_dir=plugins, config_get=enabled) is None
     assert len(calls) == 1
 
 
@@ -125,6 +136,8 @@ def test_housekeeping_runs_real_cadence_and_backs_off(homed, monkeypatch, caplog
     monkeypatch.setattr(plugins_cmd, '_plugins_dir', lambda: homed / 'plugins')
     monkeypatch.setattr(plugins_auto_update, 'apply_unattended', lambda name, **kwargs: applied.append((name, kwargs)))
     monkeypatch.setattr(cad, 'auto_apply_enabled', lambda *_: True)
+    # Default cadence is 0 (disabled) in custom-hermes; this test covers an enabled interval.
+    monkeypatch.setattr(cad, 'check_interval_hours', lambda *_: 24)
     for _ in range(2):
         gateway._housekeeping_chore('Plugin update check', gateway._housekeeping_plugin_update_check)
     assert calls == [homed / 'plugins']

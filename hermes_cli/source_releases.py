@@ -65,6 +65,16 @@ class SourceTarget:
         return f"{self.channel} v{self.version} ({self.commit[:12]})" if self.commit else self.channel
 
 
+def _refuse_if_outbound_update_checks_disabled() -> None:
+    from hermes_cli.source_check import (
+        _OUTBOUND_UPDATE_CHECKS_DISABLED,
+        _OUTBOUND_UPDATE_CHECKS_DISABLED_REASON,
+    )
+
+    if _OUTBOUND_UPDATE_CHECKS_DISABLED:
+        raise ValueError(_OUTBOUND_UPDATE_CHECKS_DISABLED_REASON)
+
+
 def _resolve_channel(name: str, repository: str):
     """The only adapter to the validated requested/terminal records and manifest.
 
@@ -73,6 +83,7 @@ def _resolve_channel(name: str, repository: str):
     GitHub fallback is allowed when a record is unavailable; the one exception
     is an unpublished ``main`` record, which resolves to the main branch.
     """
+    _refuse_if_outbound_update_checks_disabled()
     from hermes_cli.release_channels import ChannelReader
 
     return ChannelReader(_PUBLIC_BASE, repository=repository).resolve(name)
@@ -258,6 +269,7 @@ def _refuse_retirement_downgrade(request: dict, terminal: dict, git_cmd, cwd) ->
 
 
 def _read(url: str, *, missing_ok: bool = False) -> str | None:
+    _refuse_if_outbound_update_checks_disabled()
     request = urllib.request.Request(url, headers={
         "User-Agent": "hermes-update", "Cache-Control": "no-cache",
         "Accept": "application/json, text/html",
@@ -351,6 +363,7 @@ def _release_pointer(channel: str) -> tuple[str | None, str | None]:
 def _resolve_release(channel: str, git_cmd=None, cwd=None, *, repository=None,
                      pointer: bool = True) -> tuple[str, str]:
     """``resolve_source_release`` that raises the failure instead of returning ``(None, None)``."""
+    _refuse_if_outbound_update_checks_disabled()
     if channel not in ("stable", "canary"):
         raise ValueError(f"Not a release channel: {channel}")
     repository = repository or source_repository(git_cmd, cwd)

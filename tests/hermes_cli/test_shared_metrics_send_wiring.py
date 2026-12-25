@@ -73,6 +73,16 @@ def runtime():
     return Runtime()
 
 
+@pytest.fixture(autouse=True)
+def _enable_sender_thread_for_wiring_contract(monkeypatch):
+    """These tests cover the sender-thread contract. custom-hermes disables sending
+    by default; the disabled short-circuit is covered separately."""
+    monkeypatch.setattr(
+        "hermes_cli.observability.shared_metrics_sender._SHARED_METRICS_SEND_DISABLED",
+        False,
+    )
+
+
 def _config(**shared):
     return {"telemetry": {"shared_metrics": shared}}
 

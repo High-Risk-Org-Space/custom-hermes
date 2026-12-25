@@ -464,7 +464,7 @@ Pip entry-point plugins can report an owning distribution's available version;
 that check does not turn them into Git-managed installs.
 
 `hermes plugins check-updates` leaves plugin files unchanged. A scheduled gateway
-check runs when `plugins.auto_update_check_hours` is due: default 24 hours,
+check runs when `plugins.auto_update_check_hours` is due: default 0 (disabled),
 `0` disables it. Its receipt is available through `hermes pm status` and the
 desktop sync-status view. This is not a hard once-per-day limit if you configure
 a different interval.
@@ -848,7 +848,7 @@ accepted.
 
 Hermes Desktop shows an **Update** button on a Git-installed plugin when the
 last update check found a newer commit. The gateway runs that check every
-`plugins.auto_update_check_hours` (default 24), and `hermes plugins check-updates`
+`plugins.auto_update_check_hours` (default 0), and `hermes plugins check-updates`
 runs it on demand.
 
 On `hermes plugins update`, a dangerous verdict on the updated tree

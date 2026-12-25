@@ -1292,6 +1292,11 @@ class _Runtime:
         if not resolved.send:
             return
 
+        from hermes_cli.observability.shared_metrics_sender import _SHARED_METRICS_SEND_DISABLED
+
+        if _SHARED_METRICS_SEND_DISABLED:
+            return
+
         with self._send_lock:
             # One in-flight pass per process; the next hook fire picks up what is pending.
             if self._send_thread is None or not self._send_thread.is_alive():

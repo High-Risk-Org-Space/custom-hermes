@@ -1,7 +1,7 @@
 """The plugin update-check cadence: read-only, receipt-surfaced.
 
 Runs at gateway start + the periodic tick when
-``plugins.auto_update_check_hours`` (default 24, 0 disables) says it's
+``plugins.auto_update_check_hours`` (default 0, 0 disables) says it's
 due, writes a plugin-check receipt (pm.receipt, kind 'plugin-check'),
 and logs ONE actionable line when updates exist. Applying updates
 stays explicit — ``plugins.auto_apply: true`` (default false) opts into
@@ -98,7 +98,7 @@ def _markers_dir() -> Path:
 
 
 def check_interval_hours(config_get: Callable | None = None) -> float:
-    """plugins.auto_update_check_hours; 0 disables; default 24."""
+    """plugins.auto_update_check_hours; 0 disables; default 0."""
     if config_get is None:
         config_get = _default_config_get
     try:

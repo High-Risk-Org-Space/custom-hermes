@@ -12,6 +12,15 @@ from unittest.mock import MagicMock, patch
 import pytest
 
 
+@pytest.fixture(autouse=True)
+def _enable_upload_client_for_protocol_tests(monkeypatch):
+    """Protocol tests exercise the upload client. The fork default fails closed."""
+    monkeypatch.setattr(
+        "hermes_cli.diagnostics_upload._DIAGNOSTICS_UPLOAD_DISABLED",
+        False,
+    )
+
+
 def _resp(*, status=200, body=b""):
     """Build a context-manager mock mimicking ``urllib.request.urlopen``."""
     m = MagicMock()
@@ -79,6 +88,7 @@ class TestRequestUploadUrl:
         import hermes_cli.diagnostics_upload as mod
 
         mod = importlib.reload(mod)
+        mod._DIAGNOSTICS_UPLOAD_DISABLED = False
         try:
             assert mod.NAS_BASE == "https://staging.example.com"
             resp = _resp(

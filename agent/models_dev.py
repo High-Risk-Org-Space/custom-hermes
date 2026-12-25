@@ -362,6 +362,12 @@ class _NotModified(Exception):
     """Server returned 304 Not Modified — existing cache is still valid."""
 
 
+# Module-level flag, matching source_check.py: network refresh stays off, and
+# fetch_models_dev serves the disk cache or bundled snapshot without the fetch lock
+# or a models-dev-refresh thread.
+_MODELS_DEV_NETWORK_FETCH_DISABLED = True
+
+
 def _fetch_models_dev_from_network(*, conditional: bool = False) -> tuple[dict[str, Any], str]:
     raise RuntimeError("models.dev network fetch disabled in custom-hermes")
     """Fetch the live registry; returns ``(registry, etag)`` (etag "" if none). Raises on network
@@ -521,7 +527,7 @@ def fetch_models_dev(force_refresh: bool = False, *, allow_network: bool = True)
     ``force_refresh=True`` bypasses the cache fast paths and the backoff, falling back to cached data
     only if the call fails. ``allow_network=False`` returns any memory/disk cache and never makes a request."""
     global _models_dev_cache, _models_dev_cache_time, _models_dev_retry_after
-    if not allow_network:
+    if _MODELS_DEV_NETWORK_FETCH_DISABLED or not allow_network:
         if not _models_dev_cache and (disk_data := _load_disk_or_bundled()):
             _models_dev_cache = disk_data
             disk_age = _disk_cache_age_seconds()
