@@ -1,8 +1,12 @@
 # Third-Party Notices
 
 This file covers the third-party software redistributed in this repository's
-published container image (`ghcr.io/high-risk-org-space/custom-hermes`) and,
-where noted, in the source tree itself.
+published container image (distributed as a split `docker save` tarball on
+GitHub Releases, not via a container registry) and, where noted, in the
+source tree itself. Each release also attaches the consolidated notices
+file extracted from that exact image build, for reading without loading the
+image; that attachment supplements the in-image copy below, which is the
+copy that travels with the image if the tarball is redistributed.
 
 In the published image, the consolidated notices file is at:
 
