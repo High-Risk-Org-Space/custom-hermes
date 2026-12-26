@@ -67,6 +67,12 @@ def test_interval_reads_config(homed):
     assert cad.check_interval_hours(lambda s, k: 6) == 6.0
     assert cad.check_interval_hours(lambda s, k: 0) == 0.0
     assert cad.check_interval_hours(lambda s, k: "garbage") == 0
+    assert cad.check_interval_hours(lambda s, k: True) == 0
+    assert cad.check_interval_hours(lambda s, k: False) == 0
+    assert cad.check_interval_hours(lambda s, k: -5) == 0
+    assert cad.check_interval_hours(lambda s, k: float("nan")) == 0
+    assert cad.check_interval_hours(lambda s, k: float("inf")) == 0
+    assert cad.check_interval_hours(lambda s, k: float("-inf")) == 0
 
 
 def test_run_writes_receipt_and_marker(homed):

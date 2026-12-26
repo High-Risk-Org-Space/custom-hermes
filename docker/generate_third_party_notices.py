@@ -118,6 +118,8 @@ def node_packages(root: Path) -> list[tuple[str, str, str]]:
                 data = json.loads(manifest.read_text(encoding="utf-8"))
             except (OSError, ValueError):
                 continue
+            if not isinstance(data, dict):
+                continue
             name = data.get("name")
             if not name:
                 continue
