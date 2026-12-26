@@ -110,3 +110,23 @@ def test_banner_prefetch_records_none_for_disabled_status(monkeypatch):
     monkeypatch.setattr(banner, "_daemon", _run_inline)
     banner.prefetch_update_check()
     assert banner.get_update_result(timeout=0.1) is None
+
+
+def test_web_update_check_reports_disabled_message(tmp_path: Path, monkeypatch):
+    import asyncio
+    import contextlib
+
+    pytest.importorskip("fastapi")
+    from hermes_cli.web_routers import actions
+
+    monkeypatch.setattr(actions, "is_commit_build", lambda _root: False)
+    monkeypatch.setattr(actions, "_dashboard_local_update_managed_externally", lambda: False)
+    monkeypatch.setattr(actions, "detect_install_method", lambda _root: "git")
+    monkeypatch.setattr(actions, "_server_path", lambda _name: tmp_path)
+    monkeypatch.setattr(actions, "_config_profile_scope", lambda _profile: contextlib.nullcontext())
+
+    payload = asyncio.run(actions.check_hermes_update(force=True))
+
+    assert payload["behind"] is None
+    assert payload["update_available"] is False
+    assert payload["message"] == "Update checks are disabled."

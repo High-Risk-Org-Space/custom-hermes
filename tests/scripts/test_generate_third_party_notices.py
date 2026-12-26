@@ -50,6 +50,22 @@ def test_node_packages_skips_malformed_and_parses_licence_variants(tmp_path: Pat
                 }
             ),
         ),
+        (
+            "empty-dict-type/package.json",
+            json.dumps({"name": "delta", "version": "4.0.0", "license": {"type": ""}}),
+        ),
+        (
+            "null-dict-type/package.json",
+            json.dumps({"name": "epsilon", "version": "5.0.0", "license": {"type": None}}),
+        ),
+        (
+            "empty-list-dict/package.json",
+            json.dumps({"name": "zeta", "version": "6.0.0", "licenses": [{}]}),
+        ),
+        (
+            "empty-list-str/package.json",
+            json.dumps({"name": "eta", "version": "7.0.0", "licenses": [""]}),
+        ),
     ]:
         target = nm / rel
         target.parent.mkdir(parents=True, exist_ok=True)
@@ -58,7 +74,11 @@ def test_node_packages_skips_malformed_and_parses_licence_variants(tmp_path: Pat
     assert notices.node_packages(tmp_path) == [
         ("alpha", "1.0.0", "MIT"),
         ("beta", "2.0.0", "ISC"),
+        ("delta", "4.0.0", "unknown"),
+        ("epsilon", "5.0.0", "unknown"),
+        ("eta", "7.0.0", "unknown"),
         ("gamma", "3.0.0", "MIT; Apache-2.0"),
+        ("zeta", "6.0.0", "unknown"),
     ]
 
 

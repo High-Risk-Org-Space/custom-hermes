@@ -127,12 +127,12 @@ def node_packages(root: Path) -> list[tuple[str, str, str]]:
             licence = data.get("license") or data.get("licenses") or "unknown"
             if isinstance(licence, list):
                 licence = "; ".join(
-                    str(item.get("type", item)) if isinstance(item, dict)
+                    str(item.get("type") or "unknown") if isinstance(item, dict)
                     else str(item)
                     for item in licence
-                )
+                ) or "unknown"
             elif isinstance(licence, dict):
-                licence = str(licence.get("type", "unknown"))
+                licence = str(licence.get("type") or "unknown")
             packages[(str(name), version)] = str(licence)
     return [
         (name, version, licence)
