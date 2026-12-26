@@ -12,6 +12,7 @@ Pure, injectable clock/check/update seams for hermetic tests.
 
 from __future__ import annotations
 
+import math
 import threading
 import time
 from pathlib import Path
@@ -105,11 +106,13 @@ def check_interval_hours(config_get: Callable | None = None) -> float:
         value = config_get("plugins", "auto_update_check_hours")
     except Exception:
         return _DEFAULT_INTERVAL_HOURS
-    if value is None:
+    if value is None or isinstance(value, bool):
         return _DEFAULT_INTERVAL_HOURS
     try:
         hours = float(value)
     except (TypeError, ValueError):
+        return _DEFAULT_INTERVAL_HOURS
+    if not math.isfinite(hours):
         return _DEFAULT_INTERVAL_HOURS
     return max(0.0, hours)
 
