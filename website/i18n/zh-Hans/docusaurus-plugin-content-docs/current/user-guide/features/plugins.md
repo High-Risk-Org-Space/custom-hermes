@@ -288,7 +288,7 @@ Git 安装的来源和版本记录在 `.install-metadata.json`。
 自行克隆的目录需先 `adopt` 才纳入管理，手动复制或来源漂移的目录仅得到诊断提示。
 pip 入口点插件可报告发行包版本，但不会因此转为 Git 管理。
 
-Gateway 按 `plugins.auto_update_check_hours` 检查更新，默认 24 小时，`0` 关闭。
+Gateway 按 `plugins.auto_update_check_hours` 检查更新，默认 0（关闭），`0` 关闭。
 `check-updates` 不改写插件文件。检查记录可通过 `hermes pm status` 和桌面同步状态查看。
 默认通过 `hermes plugins update NAME` 手动应用；`plugins.auto_apply: true` 才允许跟踪的 Git 插件自动更新。
 固定版本、手动目录、来源漂移和 pip 发行包不参与自动应用。
