@@ -369,11 +369,11 @@ _MODELS_DEV_NETWORK_FETCH_DISABLED = True
 
 
 def _fetch_models_dev_from_network(*, conditional: bool = False) -> tuple[dict[str, Any], str]:
-    raise RuntimeError("models.dev network fetch disabled in custom-hermes")
     """Fetch the live registry; returns ``(registry, etag)`` (etag "" if none). Raises on network
     errors and on an empty/invalid payload. ``conditional`` sends ``If-None-Match`` with the sidecar's
     ETag and raises ``_NotModified`` on 304 — pass True ONLY while holding ``_models_dev_fetch_lock``
     AND a servable registry, or a 304 leaves the process with no data."""
+    raise RuntimeError("models.dev network fetch disabled in custom-hermes")
     from agent.deadline import DeadlineExpired, run_bounded_sync
 
     headers: dict[str, str] = {}
