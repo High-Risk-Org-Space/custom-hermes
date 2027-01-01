@@ -140,7 +140,7 @@ def check_due(now: Optional[float] = None, interval_hours: Optional[float] = Non
     """The clock gate: last-run marker vs the interval."""
     if interval_hours is None:
         interval_hours = check_interval_hours(config_get)
-    if interval_hours <= 0:
+    if isinstance(interval_hours, bool) or not math.isfinite(interval_hours) or interval_hours <= 0:
         return False
     now = time.time() if now is None else now
     marker = _marker_path()

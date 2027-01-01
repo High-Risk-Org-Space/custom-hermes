@@ -53,6 +53,11 @@ def test_zero_interval_disables(homed):
     assert cad.check_due(now=time.time(), interval_hours=0) is False
 
 
+@pytest.mark.parametrize("bad", [True, False, -1, float("nan"), float("inf"), float("-inf")])
+def test_non_finite_and_bool_interval_disable_check_due(homed, bad):
+    assert cad.check_due(now=1000.0, interval_hours=bad) is False
+
+
 def test_default_config_disables_plugin_update_checks(homed, monkeypatch, tmp_path):
     """Unset user config must resolve through DEFAULT_CONFIG to 0, not the old 24h cadence."""
     from hermes_cli.config_defaults import DEFAULT_CONFIG
