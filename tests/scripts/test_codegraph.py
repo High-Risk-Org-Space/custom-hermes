@@ -262,3 +262,50 @@ def test_unparseable_python_file_recorded_and_cli_json(tmp_path):
     syms = json.loads(sym_res.stdout)
     assert syms[0]["path"] == "good.py"
     assert syms[0]["kind"] == "function"
+
+
+def test_measure_repository_and_gnu_time_parser(tmp_path, monkeypatch):
+    from scripts.codegraph.measure import measure_repository, parse_gnu_time_v
+
+    sample_stderr = (
+        "\tCommand being timed: \"python3 -m scripts.codegraph build\"\n"
+        "\tUser time (seconds): 1.25\n"
+        "\tSystem time (seconds): 0.15\n"
+        "\tElapsed (wall clock) time (h:mm:ss or m:ss): 0:01.42\n"
+        "\tMaximum resident set size (kbytes): 65536\n"
+    )
+    metrics = parse_gnu_time_v(sample_stderr)
+    assert metrics.wall_seconds == 1.42
+    assert metrics.peak_rss_kib == 65536
+    assert metrics.user_seconds == 1.25
+    assert metrics.sys_seconds == 0.15
+
+    repo = tmp_path / "repo"
+    tracked = _seed_sample_repo(repo)
+    _write(repo, "README.md", "# sample\n")
+    _git_init_and_add(repo, [*tracked, "README.md"])
+
+    out_dir = tmp_path / "reports"
+    index_path = tmp_path / "outside" / "index.json"
+    summary_path = tmp_path / "summary.md"
+    monkeypatch.setenv("GITHUB_STEP_SUMMARY", str(summary_path))
+
+    report = measure_repository(
+        repo="org/sample",
+        root=repo,
+        index_path=index_path,
+        out_dir=out_dir,
+        symbols=["Accumulator"],
+        refs=["compute_total"],
+        deps=["pkg/runner.py"],
+        use_gnu_time=False,
+    )
+    assert index_path.is_file()
+    assert not (repo / ".codegraph").exists()
+    assert report["discovery"]["tracked_files"] == len(tracked) + 1
+    assert report["discovery"]["discovery_indexed_files"] == 7
+    assert report["cold_build"]["stats"]["parsed"] == 7
+    assert report["incremental_build"]["stats"]["parsed"] == 0
+    assert (out_dir / "org__sample.json").is_file()
+    assert (out_dir / "org__sample.md").is_file()
+    assert "CodeGraph Measure: `org/sample`" in summary_path.read_text(encoding="utf-8")
