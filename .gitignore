@@ -343,4 +343,7 @@ infografico/
 # PM lockfile advisory lock; kept in place so waiting writers share its inode
 /pm/.lock.json.lock
 
+# Local CodeGraph static index
+.codegraph/
+
 apps/desktop/.dist-build*
