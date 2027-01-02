@@ -43,7 +43,7 @@ def _format_args(args: ast.arguments) -> str:
 
 
 def _module_identity(rel_path: str) -> tuple[str, str]:
-    no_ext = rel_path[:-3] if rel_path.endswith(".py") else rel_path
+    no_ext = rel_path.removesuffix(".py")
     dotted = no_ext.replace("/", ".")
     if dotted.endswith(".__init__"):
         dotted = dotted[: -len(".__init__")]
@@ -96,9 +96,7 @@ def _collect_local_names(fn: ast.FunctionDef | ast.AsyncFunctionDef) -> frozense
         elif isinstance(node, ast.Assign):
             for tgt in node.targets:
                 _collect_target_names(tgt, locals_set)
-        elif isinstance(node, (ast.AnnAssign, ast.AugAssign)):
-            _collect_target_names(node.target, locals_set)
-        elif isinstance(node, (ast.For, ast.AsyncFor)):
+        elif isinstance(node, (ast.AnnAssign, ast.AugAssign, ast.For, ast.AsyncFor)):
             _collect_target_names(node.target, locals_set)
         elif isinstance(node, (ast.With, ast.AsyncWith)):
             for item in node.items:

@@ -7,7 +7,7 @@ import json
 import os
 import tempfile
 import time
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -52,7 +52,7 @@ def _write_index_atomic(index_path: Path, files: dict[str, dict[str, Any]]) -> N
     index_path.parent.mkdir(parents=True, exist_ok=True)
     payload = {
         "schema_version": SCHEMA_VERSION,
-        "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "generated_at": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "files": {rel: files[rel] for rel in sorted(files)},
     }
     fd, tmp_name = tempfile.mkstemp(prefix=".index-", suffix=".tmp", dir=str(index_path.parent))

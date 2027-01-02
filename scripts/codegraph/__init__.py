@@ -19,8 +19,8 @@ from scripts.codegraph.models import BuildStats, FileEntry, ImportRecord, RefRec
 from scripts.codegraph.queries import query_deps, query_refs, query_symbol
 
 __all__ = [
-    "BuildStats",
     "DEFAULT_INDEX_REL",
+    "BuildStats",
     "FileEntry",
     "ImportRecord",
     "RefRecord",
