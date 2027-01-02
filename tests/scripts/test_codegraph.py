@@ -322,16 +322,17 @@ def test_python_subproject_source_roots_and_sqlite_cli_queries(tmp_path):
         "backend/api/router.py": "from core.db import get_db\n\ndef handle():\n    return get_db()\n",
         "tests/backend/test_db.py": "from core.db import get_db\n\ndef test_conn():\n    assert get_db() == 'conn'\n",
         "web/multi.ts": (
+            "import type { GammaToken } from './tokens'\n"
             "import {\n"
             "  AlphaToken,\n"
             "  BetaToken,\n"
-            "} from './tokens';\n"
+            "} from './tokens'\n"
             "\n"
             "export function runMulti() {\n"
             "  return AlphaToken;\n"
             "}\n"
         ),
-        "web/tokens.ts": "export const AlphaToken = 1;\nexport const BetaToken = 2;\n",
+        "web/tokens.ts": "export const AlphaToken = 1;\nexport const BetaToken = 2;\nexport type GammaToken = number;\n",
     }
     for rel, content in files.items():
         _write(tmp_path, rel, content)
@@ -350,10 +351,12 @@ def test_python_subproject_source_roots_and_sqlite_cli_queries(tmp_path):
     ]
     assert query_symbol_db(index_path, "get_db")[0]["path"] == "backend/core/db.py"
 
-    # Multiline import specifiers must not produce spurious ref hits for BetaToken.
+    # Multiline and no-semicolon import specifiers must not produce spurious ref hits or hide later defs.
+    assert query_symbol_db(index_path, "runMulti")[0]["line"] == 7
     assert query_refs_db(index_path, "BetaToken") == []
+    assert query_refs_db(index_path, "GammaToken") == []
     alpha_refs = query_refs_db(index_path, "AlphaToken")
-    assert [(r["path"], r["line"]) for r in alpha_refs] == [("web/multi.ts", 7)]
+    assert [(r["path"], r["line"]) for r in alpha_refs] == [("web/multi.ts", 8)]
 
     # Modifying a file updates ref_files and deletes stale postings incrementally.
     _write(

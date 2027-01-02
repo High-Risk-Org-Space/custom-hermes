@@ -97,7 +97,7 @@ def _compress_json(obj: Any) -> bytes:
     if not obj:
         return b""
     raw = json.dumps(obj, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
-    return zlib.compress(raw, 1)
+    return zlib.compress(raw, 6)
 
 
 def _decompress_json(blob: bytes, default: Any) -> Any:
@@ -108,7 +108,7 @@ def _decompress_json(blob: bytes, default: Any) -> Any:
 
 def _encode_ids(ids: list[int] | array[int]) -> bytes:
     arr = ids if isinstance(ids, array) else array("I", ids)
-    return zlib.compress(arr.tobytes(), 1)
+    return zlib.compress(arr.tobytes(), 6)
 
 
 def _decode_ids(blob: bytes) -> array[int]:

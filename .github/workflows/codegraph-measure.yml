@@ -6,7 +6,7 @@ on:
     branches: [dev]
     paths:
       - .github/workflows/codegraph-measure.yml
-      - scripts/codegraph/measure.py
+      - scripts/codegraph/*.py
 
 permissions:
   contents: read
