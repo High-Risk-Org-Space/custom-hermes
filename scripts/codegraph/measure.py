@@ -6,6 +6,7 @@ import argparse
 import json
 import os
 import re
+import sqlite3
 import subprocess
 import sys
 import time
@@ -16,7 +17,7 @@ from pathlib import Path
 from typing import Any
 
 from scripts.codegraph.discovery import COMMON_EXCLUDE_GLOBS, EXT_LANG, TS_EXCLUDE_GLOBS
-from scripts.codegraph.index_store import load_index
+from scripts.codegraph.index_store import is_sqlite_index, load_index
 
 _GNU_TIME_PATH = Path("/usr/bin/time")
 _WALL_RE = re.compile(r"Elapsed \(wall clock\) time \([^)]*\):\s*(.+)")
@@ -167,8 +168,58 @@ def audit_tracked_files(root: Path) -> dict[str, Any]:
     }
 
 
+def _analyze_sqlite_index(index_path: Path) -> dict[str, Any]:
+    dir_counts: Counter[str] = Counter()
+    lang_counts: Counter[str] = Counter()
+    parse_errors: list[dict[str, str]] = []
+    conn = sqlite3.connect(f"file:{index_path}?mode=ro", uri=True)
+    try:
+        for rel, lang, err in conn.execute("SELECT path, lang, parse_error FROM files"):
+            dir_counts[_dir_bucket(rel)] += 1
+            lang_counts[str(lang)] += 1
+            if err is not None and len(parse_errors) < 10:
+                parse_errors.append({"path": rel, "error": str(err)})
+
+        unresolved_relative, unresolved_external = conn.execute(
+            "SELECT "
+            "COALESCE(SUM(CASE WHEN is_relative = 1 THEN 1 ELSE 0 END), 0), "
+            "COALESCE(SUM(CASE WHEN is_relative = 0 THEN 1 ELSE 0 END), 0) "
+            "FROM imports WHERE resolved_json = '[]'"
+        ).fetchone()
+
+        dense_rows = conn.execute(
+            "SELECT f.path, COALESCE(sc.cnt, 0) AS syms, f.refs_count "
+            "FROM files f "
+            "LEFT JOIN (SELECT file_id, COUNT(*) AS cnt FROM symbols GROUP BY file_id) sc "
+            "ON sc.file_id = f.id "
+            "ORDER BY (COALESCE(sc.cnt, 0) + f.refs_count) DESC LIMIT 10"
+        ).fetchall()
+    finally:
+        conn.close()
+
+    return {
+        "lang_counts": dict(lang_counts.most_common()),
+        "top_indexed_directories": [
+            {"dir": directory, "count": count}
+            for directory, count in dir_counts.most_common(10)
+        ],
+        "unresolved_imports_breakdown": {
+            "relative": int(unresolved_relative),
+            "non_relative": int(unresolved_external),
+        },
+        "sample_parse_errors": parse_errors,
+        "top_dense_files": [
+            {"path": rel, "symbols": int(syms), "refs": int(refs)}
+            for rel, syms, refs in dense_rows
+        ],
+    }
+
+
 def analyze_index(index_path: Path) -> dict[str, Any]:
     """Summarize indexed directory counts, languages, parse errors, and unresolved imports."""
+    if is_sqlite_index(index_path):
+        return _analyze_sqlite_index(index_path)
+
     data = load_index(index_path)
     raw_files = data.get("files") or {}
 

@@ -5,7 +5,7 @@ description: "Lightweight stdlib-only static symbol, reference, and dependency i
 
 # CodeGraph Indexer
 
-CodeGraph (`scripts/codegraph/`) provides a zero-daemon, stdlib-only static index over git-tracked Python and TypeScript/TSX/JS files, writing `.codegraph/index.json` (gitignored). It never touches `~/.hermes` or profile state and operates strictly under `--root` and `--index`.
+CodeGraph (`scripts/codegraph/`) provides a zero-daemon, stdlib-only static index over git-tracked Python and TypeScript/TSX/JS files, writing `.codegraph/index.db` (SQLite, gitignored). It never touches `~/.hermes` or profile state and operates strictly under `--root` and `--index`.
 
 ## Commands
 

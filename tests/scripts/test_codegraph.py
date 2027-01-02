@@ -309,3 +309,61 @@ def test_measure_repository_and_gnu_time_parser(tmp_path, monkeypatch):
     assert (out_dir / "org__sample.json").is_file()
     assert (out_dir / "org__sample.md").is_file()
     assert "CodeGraph Measure: `org/sample`" in summary_path.read_text(encoding="utf-8")
+
+
+def test_python_subproject_source_roots_and_sqlite_cli_queries(tmp_path):
+    from scripts.codegraph.queries import query_deps_db, query_refs_db, query_symbol_db
+
+    files = {
+        "backend/main.py": "from core.db import get_db\n\ndef start():\n    return get_db()\n",
+        "backend/core/__init__.py": "",
+        "backend/core/db.py": "def get_db():\n    return 'conn'\n",
+        "backend/api/__init__.py": "",
+        "backend/api/router.py": "from core.db import get_db\n\ndef handle():\n    return get_db()\n",
+        "tests/backend/test_db.py": "from core.db import get_db\n\ndef test_conn():\n    assert get_db() == 'conn'\n",
+        "web/multi.ts": (
+            "import type { GammaToken } from './tokens'\n"
+            "import {\n"
+            "  AlphaToken,\n"
+            "  BetaToken,\n"
+            "} from './tokens'\n"
+            "\n"
+            "export function runMulti() {\n"
+            "  return AlphaToken;\n"
+            "}\n"
+        ),
+        "web/tokens.ts": "export const AlphaToken = 1;\nexport const BetaToken = 2;\nexport type GammaToken = number;\n",
+    }
+    for rel, content in files.items():
+        _write(tmp_path, rel, content)
+    _git_init_and_add(tmp_path, list(files))
+
+    index_path = tmp_path / ".codegraph" / "index.db"
+    stats = build_index(tmp_path, index_path)
+    assert stats.errors == 0
+    assert stats.files_total == len(files)
+
+    db_deps = query_deps_db(index_path, "backend/core/db.py")
+    assert db_deps["dependents"] == [
+        "backend/api/router.py",
+        "backend/main.py",
+        "tests/backend/test_db.py",
+    ]
+    assert query_symbol_db(index_path, "get_db")[0]["path"] == "backend/core/db.py"
+
+    # Multiline and no-semicolon import specifiers must not produce spurious ref hits or hide later defs.
+    assert query_symbol_db(index_path, "runMulti")[0]["line"] == 7
+    assert query_refs_db(index_path, "BetaToken") == []
+    assert query_refs_db(index_path, "GammaToken") == []
+    alpha_refs = query_refs_db(index_path, "AlphaToken")
+    assert [(r["path"], r["line"]) for r in alpha_refs] == [("web/multi.ts", 8)]
+
+    # Modifying a file updates ref_files and deletes stale postings incrementally.
+    _write(
+        tmp_path,
+        "web/multi.ts",
+        "export function runMulti() {\n  return 42;\n}\n",
+    )
+    stats2 = build_index(tmp_path, index_path)
+    assert stats2.parsed == 1
+    assert query_refs_db(index_path, "AlphaToken") == []

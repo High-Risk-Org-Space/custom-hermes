@@ -63,6 +63,10 @@ _METHOD_DECL_RE = re.compile(
     r"(?P<name>[A-Za-z_$][A-Za-z0-9_$]*)\s*(?:<[^>]*>\s*)?\([^;]*\)\s*(?::[^{;=]+)?\s*\{"
 )
 
+_EXPORT_REEXPORT_RE = re.compile(r"^export\s+(?:type\s+)?(?:\*|\{)")
+_HAS_FROM_RE = re.compile(r"\bfrom\b")
+
+
 _REGEX_PREV_CHARS = set("=(,[!:&|?{};\n")
 
 
@@ -299,6 +303,7 @@ def parse_ts(
 
     scope_stack: list[tuple[str, str, int]] = []  # (qualname, kind, open_brace_depth)
     pending_scope: tuple[str, str] | None = None
+    in_import_block = False
     depth = 0
 
     for idx, cline in enumerate(clean_lines):
@@ -306,6 +311,14 @@ def parse_ts(
         raw_line = raw_lines[idx] if idx < len(raw_lines) else cline
         stripped = cline.strip()
         if not stripped:
+            continue
+
+        if in_import_block:
+            if ";" in cline or "}" in cline or _HAS_FROM_RE.search(stripped):
+                in_import_block = False
+            depth = max(0, depth + cline.count("{") - cline.count("}"))
+            while scope_stack and depth < scope_stack[-1][2]:
+                scope_stack.pop()
             continue
 
         decl = _match_declaration(cline, raw_line, depth, scope_stack, exported_names)
@@ -337,9 +350,13 @@ def parse_ts(
                 pending_scope = None
 
         enclosing = scope_stack[-1][0] if scope_stack else ""
-        is_import_stmt = stripped.startswith("import ") or (
-            stripped.startswith("export ") and " from " in stripped
-        )
+        is_import_head = stripped.startswith("import ") or stripped == "import"
+        is_export_reexport = bool(_EXPORT_REEXPORT_RE.match(stripped))
+        has_from = bool(_HAS_FROM_RE.search(stripped))
+        is_import_stmt = is_import_head or (is_export_reexport and has_from) or stripped.startswith("from ")
+        if (is_import_head or is_export_reexport) and "{" in stripped and "}" not in stripped and ";" not in stripped:
+            in_import_block = True
+            is_import_stmt = True
         if not is_import_stmt:
             for m in _IDENT_RE.finditer(cline):
                 tok = m.group(1)

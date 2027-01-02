@@ -31,7 +31,7 @@ The following is the complete skill definition that Hermes loads when this skill
 
 # CodeGraph Skill
 
-CodeGraph builds and queries a local static index (`.codegraph/index.json`) over git-tracked Python and TypeScript/TSX/JS source files using Python stdlib only. It does not run a background daemon and never reads or writes `~/.hermes` or any user profile state.
+CodeGraph builds and queries a local static SQLite index (`.codegraph/index.db`) over git-tracked Python and TypeScript/TSX/JS source files using Python stdlib only. It does not run a background daemon and never reads or writes `~/.hermes` or any user profile state.
 
 ## When to Use
 
@@ -51,7 +51,7 @@ Switch to `search_files` and `read_file` when searching string literals, comment
 ## How to Run
 
 ```bash
-# Build or incrementally update .codegraph/index.json
+# Build or incrementally update .codegraph/index.db
 python3 -m scripts.codegraph build
 
 # Look up definitions (exact match, prefix, or kind filter)
