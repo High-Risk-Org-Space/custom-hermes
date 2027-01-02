@@ -1,12 +1,12 @@
 """Lightweight stdlib-only CodeGraph indexer and CLI query tool.
 
 Modules:
-- ``models``: frozen data models and compact JSON codecs.
+- ``models``: frozen data models and compact codecs.
 - ``discovery``: git-tracked source discovery and exclusion filters.
 - ``py_parser``: Python AST symbol, import, and reference extraction.
 - ``ts_parser``: TypeScript/TSX/JS regex/tokenizer extraction.
 - ``resolver``: Python and TypeScript import path resolution.
-- ``index_store``: incremental JSON index building and persistence.
+- ``index_store``: incremental SQLite index building and persistence.
 - ``queries``: ``symbol``, ``refs``, and ``deps`` query engines.
 - ``cli``: ``argparse`` CLI frontend.
 """

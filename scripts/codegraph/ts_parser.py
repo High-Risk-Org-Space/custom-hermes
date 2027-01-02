@@ -299,6 +299,7 @@ def parse_ts(
 
     scope_stack: list[tuple[str, str, int]] = []  # (qualname, kind, open_brace_depth)
     pending_scope: tuple[str, str] | None = None
+    in_import_block = False
     depth = 0
 
     for idx, cline in enumerate(clean_lines):
@@ -306,6 +307,14 @@ def parse_ts(
         raw_line = raw_lines[idx] if idx < len(raw_lines) else cline
         stripped = cline.strip()
         if not stripped:
+            continue
+
+        if in_import_block:
+            if ";" in cline or " from " in stripped or re.search(r"""^\}\s*from\b""", stripped):
+                in_import_block = False
+            depth = max(0, depth + cline.count("{") - cline.count("}"))
+            while scope_stack and depth < scope_stack[-1][2]:
+                scope_stack.pop()
             continue
 
         decl = _match_declaration(cline, raw_line, depth, scope_stack, exported_names)
@@ -337,9 +346,13 @@ def parse_ts(
                 pending_scope = None
 
         enclosing = scope_stack[-1][0] if scope_stack else ""
-        is_import_stmt = stripped.startswith("import ") or (
-            stripped.startswith("export ") and " from " in stripped
-        )
+        is_export_reexport = bool(re.match(r"^export\s+(?:type\s+)?(?:\*|\{)", stripped))
+        is_import_stmt = stripped.startswith("import ") or (is_export_reexport and " from " in stripped)
+        if (stripped.startswith("import ") or is_export_reexport) and ";" not in stripped and " from " not in stripped:
+            # Multiline `import { ... } from '...'` or `export { ... } from '...'`
+            if "{" in stripped:
+                in_import_block = True
+                is_import_stmt = True
         if not is_import_stmt:
             for m in _IDENT_RE.finditer(cline):
                 tok = m.group(1)

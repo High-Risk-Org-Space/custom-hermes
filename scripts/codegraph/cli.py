@@ -9,8 +9,15 @@ from collections.abc import Sequence
 from pathlib import Path
 
 from scripts.codegraph.discovery import find_repo_root
-from scripts.codegraph.index_store import DEFAULT_INDEX_REL, build_index, load_index
-from scripts.codegraph.queries import query_deps, query_refs, query_symbol
+from scripts.codegraph.index_store import DEFAULT_INDEX_REL, build_index, is_sqlite_index, load_index
+from scripts.codegraph.queries import (
+    query_deps,
+    query_deps_db,
+    query_refs,
+    query_refs_db,
+    query_symbol,
+    query_symbol_db,
+)
 
 
 def _resolve_paths(args: argparse.Namespace) -> tuple[Path, Path]:
@@ -21,14 +28,13 @@ def _resolve_paths(args: argparse.Namespace) -> tuple[Path, Path]:
     return root, index_path
 
 
-def _require_index(index_path: Path) -> dict:
+def _require_index_exists(index_path: Path) -> None:
     if not index_path.is_file():
         print(
             f"Index not found at {index_path}. Run `python3 -m scripts.codegraph build` first.",
             file=sys.stderr,
         )
         raise SystemExit(2)
-    return load_index(index_path)
 
 
 def _cmd_build(args: argparse.Namespace) -> int:
@@ -52,8 +58,11 @@ def _cmd_build(args: argparse.Namespace) -> int:
 
 def _cmd_symbol(args: argparse.Namespace) -> int:
     _, index_path = _resolve_paths(args)
-    data = _require_index(index_path)
-    rows = query_symbol(data, args.name, kind=args.kind, prefix=args.prefix, limit=args.limit)
+    _require_index_exists(index_path)
+    if is_sqlite_index(index_path):
+        rows = query_symbol_db(index_path, args.name, kind=args.kind, prefix=args.prefix, limit=args.limit)
+    else:
+        rows = query_symbol(load_index(index_path), args.name, kind=args.kind, prefix=args.prefix, limit=args.limit)
     if args.json:
         print(json.dumps(rows, indent=2))
         return 0
@@ -67,8 +76,11 @@ def _cmd_symbol(args: argparse.Namespace) -> int:
 
 def _cmd_refs(args: argparse.Namespace) -> int:
     _, index_path = _resolve_paths(args)
-    data = _require_index(index_path)
-    rows = query_refs(data, args.name, calls_only=args.calls_only, limit=args.limit)
+    _require_index_exists(index_path)
+    if is_sqlite_index(index_path):
+        rows = query_refs_db(index_path, args.name, calls_only=args.calls_only, limit=args.limit)
+    else:
+        rows = query_refs(load_index(index_path), args.name, calls_only=args.calls_only, limit=args.limit)
     if args.json:
         print(json.dumps(rows, indent=2))
         return 0
@@ -83,8 +95,11 @@ def _cmd_refs(args: argparse.Namespace) -> int:
 
 def _cmd_deps(args: argparse.Namespace) -> int:
     _, index_path = _resolve_paths(args)
-    data = _require_index(index_path)
-    res = query_deps(data, args.file)
+    _require_index_exists(index_path)
+    if is_sqlite_index(index_path):
+        res = query_deps_db(index_path, args.file)
+    else:
+        res = query_deps(load_index(index_path), args.file)
     if args.json:
         print(json.dumps(res, indent=2))
         return 1 if "error" in res else 0
@@ -130,7 +145,7 @@ def _add_common_flags(target: argparse.ArgumentParser, *, suppress_defaults: boo
     target.add_argument(
         "--index",
         default=default_val,
-        help=f"JSON index path (default: <root>/{DEFAULT_INDEX_REL.as_posix()})",
+        help=f"Index path (default: <root>/{DEFAULT_INDEX_REL.as_posix()})",
     )
     target.add_argument(
         "--json",
