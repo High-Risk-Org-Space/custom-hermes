@@ -146,6 +146,12 @@ tui:
 sandbox *args:
     scripts/dev-sandbox.sh "$@"
 
+# Build or query the static CodeGraph index (.codegraph/index.json)
+[group('dev')]
+[positional-arguments]
+codegraph *args:
+    python3 -m scripts.codegraph "$@"
+
 # Regenerate logos and icons from assets/
 [group('dev')]
 icons:
